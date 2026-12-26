@@ -527,6 +527,7 @@ let PRIOK,SENEN;
 function buatCab(){
   SENEN=[[-900,252,0],[-770,196,0],[-670,142,0],[-570,92,0],[-470,58,0],[-390,42,0],[-270,38.6,0]].reverse();
   PRIOK=[[-270,13,0],[-300,13,0],[-330,13,0],[-358,13,0],[-420,18,0],[-470,23,0],[-570,44,0],[-670,88,2.5],[-755,148,7],[-790,205,7.5],[-780,268,7.5],[-735,335,7.5],[-690,390,7.5]];
+  {const S=L("Jakarta Kota"),J=L("Jayakarta");cab([0,1,2,3,4,5,6,7,8,9,10].map(n=>[J-345+n*4.2-S,-4.6*smooth(n/10),cy(J-324)]))}
   cab(PRIOK);cab([[-270,21.4,0],[-300,21.4,0],[-330,21.4,0],[-358,21.4,0],[-420,23.5,0],[-470,28,0],[-570,49,0],[-670,93,2.5],[-751,151,7],[-784,206,7.5],[-774,266,7.5],[-729,332,7.5],[-684,387,7.5]]);
   cab([[-270,38.6,0],[-300,38.6,0],[-330,38.6,0],[-358,38.6,0],[-420,45,0],[-470,58,0],[-570,92,0],[-670,142,0],[-770,196,0],[-900,252,0],[-1040,300,0]]);
   cab([[-270,47,0],[-300,47,0],[-330,47,0],[-358,47,0],[-420,53,0],[-470,66,0],[-570,99,0],[-670,149,0],[-770,203,0],[-900,259,0],[-1040,307,0]]);
@@ -620,7 +621,7 @@ seed=11+(n+3)*977;
 for(let s=A;s<B&&s<END+40;s+=7){
   if(s>L("Tebet")+20&&s<MG+300){manggarai(s);if(s>MG+180)for(let k=0;k<3;k++)house(s,-58-k*18-rnd()*6);continue}
   const city=s>L("Depok")-500&&s<L("Depok Baru")+400||s>L("Pasar Minggu")-300,forest=s>L("Pondok Cina")+60&&s<L("Universitas Pancasila")-200,open=s>L("Cilebut")&&s<L("Citayam")-300;
-  if(FLY.some(f=>Math.abs(s-f[0])<f[1]))continue;
+  if(FLY.some(f=>Math.abs(s-f[0])<f[1])||Math.abs(s-(L("Jayakarta")-92))<15)continue;
   for(const side of[-1,1]){
     if(side<0&&s>MG+180&&s<MG+860){house(s,-58-rnd()*6);house(s,-72-rnd()*10);house(s,-92-rnd()*30);if(rnd()<.5)tree(s,-66-rnd()*60);continue}   // kampung di barat tanjakan
     if(ZONA.some(z=>z[2]===side&&s>z[0]&&s<z[1]))continue;
@@ -763,11 +764,14 @@ stations.forEach((t,i)=>{
   if(t.n==="Universitas Pancasila"||t.n==="Pasar Minggu Baru"){const q=at(t.s-120);for(const x of[4.8,-9]){box(1.6,.9,4,0x5d6670,x,1.45,0,q);for(const z of[-2,2])box(.1,1.2,.1,0x8d949b,x,2.4,z,q);box(1.8,.15,4.4,0x1aa3a8,x,3,0,q)}}
   const g=at(t.s-90);
   if(high){ // stasiun layang: atap lengkung, lantai loket di bawah
-    const col={"Sawah Besar":0xd98a9a,"Mangga Besar":0xe8762a,"Juanda":0x2f8f6a,"Gondangdia":0x3f7fb0,"Cikini":0x4a9a8a,"Jayakarta":0xc8a13a}[t.n]||0x8a5a3a;
-    for(let d=20;d<=228;d+=16){const q=at(t.s-d);vault(q,-2.3,6,0,9.4,16.1,.34);for(const x of[-11.5,6.9]){box(.3,6,.3,0xdfe3e8,x,3,0,q);box(.2,.5,16.1,col,x,5.9,0,q)}}
-    for(const d of[60,124,188]){const q=at(t.s-d),h=cy(t.s-d);for(const x of[-13,8.4]){box(2.6,h,40,0xe6e0d2,x,h/2-h-.6,0,q);box(2.7,.8,40,col,x,-2.6,0,q);for(let z=-16;z<=16;z+=8)box(2.7,2,3,0x35506a,x,-h+2,z,q)}}
+    const col={"Sawah Besar":0xd98a9a,"Mangga Besar":0xe8762a,"Juanda":0x2f8f6a,"Gondangdia":0x3f7fb0,"Cikini":0x4a9a8a,"Jayakarta":0xe58fa6}[t.n]||0x8a5a3a;
+    for(let d=20;d<=228;d+=16){const q=at(t.s-d);vault(q,-2.3,6,0,9.4,16.1,.34);for(const x of[-11.5,6.9]){box(.3,6,.3,t.n==="Jayakarta"?0xb3261e:0xdfe3e8,x,3,0,q);box(.2,.5,16.1,col,x,5.9,0,q)}}
+    for(const d of[60,124,188]){const q=at(t.s-d),h=cy(t.s-d);for(const x of[-13,8.4]){box(2.6,h,40,t.n==="Jayakarta"?0xe9a9ba:0xe6e0d2,x,h/2-h-.6,0,q);box(2.7,.8,40,col,x,-2.6,0,q);for(let z=-16;z<=16;z+=8)box(2.7,2,3,0x35506a,x,-h+2,z,q)}}
+    if(t.n==="Jayakarta"){const j=at(t.s-92);j.position.y=0;box(150,.08,15,0x3b3c41,0,-.5,0,j);box(150,.02,.2,0xf2c200,0,-.45,0,j);
+      for(const z of[-8.4,8.4])box(150,.2,1.6,0xb8b3a8,0,-.46,z,j);const p=sign("Jl. PANGERAN JAYAKARTA","#0a5c36",7,1);p.position.set(16,2.6,-8.4);j.add(p);box(.14,3,.14,0x6b7280,16,1,-8.45,j)}
     const q=at(t.s-18),n=sign("STASIUN "+t.n.toUpperCase(),"#0f2a6b",9,1.1);n.position.set(-2.3,8.2,0);q.add(n)}
-  if(i==N)gedungKota(t);
+  if(i==N){gedungKota(t);const hampar=(a,b,x1,x2)=>{for(let d=a;d>b;d-=20){const q=at(t.s-d+10);q.position.y=0;box(x2-x1,.06,20.4,0x80776b,(x1+x2)/2,-.53,0,q)}};
+    hampar(440,300,-9,108);hampar(300,0,-10,69)}
   if(i===0){}else if(i!=16&&i!=N&&!high){const bx=wide?wide[3]+6:11;box(7,big?8.7:5.3,big?44:22,0xf3ead6,bx,big?3.65:1.95,0,g);box(8,.8,big?46:24,0xa8482c,bx,big?8.4:5,0,g)}
   else if(i==16){ // hanggar beratap lengkung
     for(let d=-48;d<=48;d+=24){const q=at(t.s-130+d);for(const x of[-15.6,11.2]){box(.6,9,.6,0xdfe3e8,x,4.5,0,q)}box(26.8,.4,.4,0xdfe3e8,-2.2,8.9,0,q);
@@ -1565,7 +1569,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=15;
+const VERSI=16;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
