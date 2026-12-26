@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lintas Nusantara: Simulator KRL Bogor Line</title>
+<meta name="claude:search" content="Halaman rilis Lintas Nusantara, game simulator masinis KRL lintas Bogor sampai Jakarta Kota. Pengunjung bisa melihat screenshot, peta lintas 24 stasiun, empat rangkaian KRL, cara pasang APK Android, dan tombol unduh atau main di browser.">
+<meta name="description" content="Jadi masinis KRL dari Bogor sampai Jakarta Kota. Simulator kereta buatan penggemar untuk Android dan browser.">
+<meta property="og:title" content="Lintas Nusantara: Simulator KRL">
+<meta property="og:image" content="img/hero.jpg">
+<style>
+@font-face{font-family:Ov;font-weight:400;font-display:swap;src:url(f/overpass-latin-400-normal.woff2)}
+@font-face{font-family:Ov;font-weight:600;font-display:swap;src:url(f/overpass-latin-600-normal.woff2)}
+@font-face{font-family:Ov;font-weight:800;font-display:swap;src:url(f/overpass-latin-800-normal.woff2)}
+@font-face{font-family:Ov;font-weight:900;font-display:swap;src:url(f/overpass-latin-900-normal.woff2)}
+:root{--bg:#f1f3f5;--ink:#111a27;--mut:#53606f;--card:#fff;--red:#d5202c;--yel:#ffc414;--night:#0e1828;--line:#d5dae1}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 Ov,system-ui,sans-serif}
+img{display:block;max-width:100%}
+h1,h2,h3{font-weight:900;line-height:1.05;letter-spacing:-.01em}
+h2{font-size:clamp(30px,5vw,52px);margin-bottom:14px}
+p{max-width:62ch}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+section{padding:clamp(56px,9vw,112px) 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:absolute;inset:0 0 auto;z-index:2;color:#fff;background:linear-gradient(#0009,#0000)}
+header .wrap{display:flex;gap:22px;align-items:center;padding:18px 0 40px;font-weight:600}
+header nav{display:contents}
+header b{font-weight:900;margin-right:auto;font-size:19px}
+header a{text-decoration:none}
+#lang{font:inherit;font-weight:800;background:none;color:#fff;border:2px solid #fff;border-radius:6px;padding:2px 10px;cursor:pointer}
+@media(max-width:640px){header nav{display:none}}
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;background:#6ea6dc url(img/hero.jpg) center/cover}
+.plate{position:relative;background:#fff;border-radius:14px 14px 0 0;padding:28px 34px 30px;width:min(690px,100%);border-top:14px solid var(--red)}
+.plate h1{font-size:clamp(44px,8.4vw,88px);text-transform:uppercase;line-height:.92}
+.plate p{margin:16px 0 22px;font-size:19px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;font-weight:800;text-decoration:none;padding:13px 24px;border-radius:8px;border:2px solid var(--ink)}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.plate small{display:block;margin-top:16px;color:var(--mut);font-size:14px}
+#note{display:none;margin-top:12px;background:var(--yel);color:#111;padding:8px 12px;border-radius:6px;font-weight:600;font-size:15px}
+@media(max-width:640px){.hero{min-height:0;padding-top:400px;background-size:auto 400px;background-position:78% top;background-repeat:no-repeat;background-color:#fff}.plate{padding:22px 20px 26px;border-radius:0}.hero .wrap{width:100%}}
+</style>
+<header><div class="wrap"><b>Lintas Nusantara</b>
+<nav><a href="#lintas" data-en="Route">Lintas</a><a href="#armada" data-en="Trains">Armada</a><a href="#pasang" data-en="Install">Cara pasang</a></nav>
+<button id="lang" type="button" aria-label="Switch language">EN</button></div></header>
+<div class="hero"><div class="wrap"><div class="plate">
+<h1>Lintas Nusantara</h1>
+<p data-en="Sit in the driver's cab and take a Jabodetabek commuter train from Bogor to Jakarta Kota.">Duduk di kabin masinis dan bawa KRL Jabodetabek dari Bogor sampai Jakarta Kota.</p>
+<div class="btns"><a class="btn main dl" href="LintasNusantara.apk" download data-en="Download Android APK">Unduh APK Android</a><a class="btn" id="play" href="play/" data-en="Play in browser">Main di browser</a></div>
+<div id="note" role="status"></div>
+<small data-en="Version 13 (beta), Android 7.0 or newer, about 240 KB">Versi 13 (beta), Android 7.0 ke atas, sekitar 240 KB</small>
+</div></div></div>
+
+<style>
+.facts{background:var(--night);color:#fff}
+.facts .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:34px 0}
+.facts b{display:block;font:900 clamp(30px,5vw,46px)/1 Ov,sans-serif;color:var(--yel)}
+@media(max-width:640px){.facts .wrap{grid-template-columns:1fr 1fr}}
+</style>
+<div class="facts"><div class="wrap">
+<div><b>54,8 km</b><span data-en="Bogor to Jakarta Kota">Bogor ke Jakarta Kota</span></div>
+<div><b>24</b><span data-en="stations">stasiun</span></div>
+<div><b>4</b><span data-en="train types">jenis rangkaian KRL</span></div>
+<div><b>4</b><span data-en="interface languages">bahasa antarmuka</span></div>
+</div></div>
+
+<style>
+#map{overflow-x:auto;padding:118px 0 26px;margin-top:20px;cursor:grab}
+#track{position:relative;height:30px;width:2400px;margin:0 60px}
+#track i{position:absolute;top:10px;height:10px;background:var(--red)}
+#track button{position:absolute;top:3px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#fff;border:5px solid var(--ink);cursor:pointer;padding:0}
+#track button[aria-pressed=true]{background:var(--yel);border-color:var(--red)}
+#track span{position:absolute;bottom:30px;left:8px;transform:rotate(-42deg);transform-origin:left bottom;white-space:nowrap;font-weight:600;font-size:14px;pointer-events:none}
+#info{background:var(--card);border-left:10px solid var(--red);padding:18px 24px;max-width:560px;min-height:112px}
+#info h3{font-size:30px;margin-bottom:4px}
+</style>
+<section id="lintas"><div class="wrap">
+<h2 data-en="The Bogor Line">Lintas Bogor</h2>
+<p data-en="Station spacing follows the official kilometre posts. The line climbs onto the viaduct before Manggarai. Tap a station.">Jarak antarstasiun mengikuti letak kilometer resmi. Jalur naik ke layang menjelang Manggarai. Ketuk salah satu stasiun.</p>
+<div id="map"><div id="track"></div></div>
+<div id="info" aria-live="polite"></div>
+</div></section>
+
+<style>
+#armada{background:var(--card)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 16px}
+.tabs button{font:800 16px Ov,sans-serif;padding:10px 18px;border-radius:8px;border:2px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#trimg{width:100%;height:auto;object-fit:cover;aspect-ratio:960/467;border-radius:12px;background:var(--line)}
+</style>
+<section id="armada"><div class="wrap">
+<h2 data-en="Pick your train">Pilih rangkaianmu</h2>
+<p data-en="Four trains with their own livery and pantograph. All pictures on this page are taken from inside the game.">Empat rangkaian dengan livery dan pantograf masing-masing. Semua gambar di halaman ini diambil langsung dari dalam game.</p>
+<div class="tabs" id="tabs"><button type="button" aria-pressed="true">JR 205</button><button type="button" aria-pressed="false">Tokyo Metro 6000</button><button type="button" aria-pressed="false">CLI-125</button><button type="button" aria-pressed="false">CLI-225</button></div>
+<img id="trimg" src="img/tr0.jpg" alt="Rangkaian JR 205 di dalam game" width="960" height="467">
+</div></section>
+
+<style>
+.row{display:grid;grid-template-columns:1.5fr 1fr;gap:36px;align-items:center;margin-top:56px}
+.row:first-child{margin-top:0}
+.row img{border-radius:12px;width:100%;height:auto}
+.row h3{font-size:30px;margin-bottom:10px}
+.row:nth-child(even) img{order:2}
+@media(max-width:800px){.row{grid-template-columns:1fr;gap:16px}.row:nth-child(even) img{order:0}}
+</style>
+<section><div class="wrap">
+<div class="row"><img src="img/kabin.jpg" alt="Kabin masinis dengan tiga pengukur dan tuas tenaga" width="960" height="467" loading="lazy"><div><h3 data-en="Drive from the cab">Bawa kereta dari kabin</h3><p data-en="Handle the throttle and brake, watch the gauges, sound the horn. You can also switch to the outside, passenger or platform view.">Atur tuas tenaga dan rem, pantau pengukur, bunyikan klakson. Kamera bisa pindah ke luar, ruang penumpang, atau peron.</p></div></div>
+<div class="row"><img src="img/peron.jpg" alt="KRL melintas dengan tanda semboyan di samping rel" width="960" height="467" loading="lazy"><div><h3 data-en="Obey signals and boards">Patuhi sinyal dan semboyan</h3><p data-en="Signals, speed boards and stop markers sit along the line. The driver panel shows the signal ahead and the next speed limit.">Sinyal, papan batas kecepatan, dan tanda berhenti terpasang di sepanjang lintas. Panel masinis menampilkan sinyal di depan dan batas kecepatan berikutnya.</p></div></div>
+<div class="row"><img src="img/layang.jpg" alt="Jalur layang di atas permukiman dengan KRL" width="960" height="467" loading="lazy"><div><h3 data-en="From ground level to viaduct">Dari tanah ke jalur layang</h3><p data-en="Pass Manggarai's two levels, then run above the city toward Jakarta Kota.">Lewati Manggarai yang bertingkat dua, lalu melaju di atas kota menuju Jakarta Kota.</p></div></div>
+<div class="row"><img src="img/sore.jpg" alt="Suasana sore di lintas dengan rumah warga" width="960" height="467" loading="lazy"><div><h3 data-en="Choose the time of day">Pilih waktu perjalanan</h3><p data-en="Morning, midday, evening or follow the real WIB clock, with timetabled departures and other trains on the line.">Pagi, siang, sore, atau ikut jam WIB asli, lengkap dengan jadwal keberangkatan dan kereta lain di lintas.</p></div></div>
+</div></section>
+
+<style>
+#pasang{background:var(--card)}
+#pasang ol{margin:20px 0 28px;padding-left:1.3em;max-width:62ch}
+#pasang li{margin-bottom:10px;padding-left:6px}
+#pasang li::marker{font-weight:900;color:var(--red)}
+</style>
+<section id="pasang"><div class="wrap">
+<h2 data-en="Install on Android">Pasang di Android</h2>
+<ol>
+<li data-en="Download the APK file.">Unduh file APK.</li>
+<li data-en="Open it. If Android asks, allow installs from your browser or file manager.">Buka filenya. Kalau Android bertanya, izinkan pemasangan dari browser atau pengelola file.</li>
+<li data-en="Play in landscape. If it stutters, set graphics to Low in Settings.">Mainkan dalam posisi landscape. Kalau patah-patah, pilih grafis Rendah di Pengaturan.</li>
+<li data-en="For automatic updates, enter this site's address followed by /update in the game's Settings.">Untuk update otomatis, isi alamat website ini ditambah /update di menu Pengaturan game.</li>
+</ol>
+<a class="btn main dl" href="LintasNusantara.apk" download data-en="Download Android APK">Unduh APK Android</a>
+</div></section>
+
+<style>
+footer{background:var(--night);color:#c9d2de;padding:44px 0;font-size:15px}
+footer b{color:#fff;font-size:20px;display:block;margin-bottom:8px}
+</style>
+<footer><div class="wrap"><b>Lintas Nusantara</b>
+<p data-en="An independent fan-made game, not affiliated with PT Kereta Api Indonesia or KAI Commuter. Layout, landmarks and timetables are approximations and must not be used for real travel.">Game independen buatan penggemar, tidak berafiliasi dengan PT Kereta Api Indonesia maupun KAI Commuter. Tata letak, bangunan, dan jadwal merupakan pendekatan, bukan acuan perjalanan asli.</p></div></footer>
+
+<script>
+const ST=[["Bogor",0],["Cilebut",7.514],["Bojonggede",4.331],["Citayam",5.205],["Depok",5.076],["Depok Baru",1.584],["Pondok Cina",2.727],["Universitas Indonesia",1.109],["Universitas Pancasila",2.364],["Lenteng Agung",.929],["Tanjung Barat",2.75],["Pasar Minggu",2.741],["Pasar Minggu Baru",2.38],["Duren Kalibata",1.041],["Cawang",1.329],["Tebet",1.685],["Manggarai",2.155],["Cikini",1.59],["Gondangdia",1.75],["Juanda",2.015],["Sawah Besar",1.149],["Mangga Besar",.906],["Jayakarta",1.08],["Jakarta Kota",1.4]];
+let km=0;const S=ST.map(([n,d])=>({n,km:km+=d}));const total=km;
+let en=false,sel=0;
+const track=document.getElementById('track'),info=document.getElementById('info');
+const fmt=v=>v.toFixed(1).replace('.',en?'.':',');
+track.innerHTML='<i style="left:0;right:0"></i>';
+/* posisi mengikuti jarak asli; jarak minimum supaya nama tidak bertumpuk */
+const gap=ST.slice(1).map(([,d])=>Math.max(d,1.4)),sum=gap.reduce((a,b)=>a+b,0);let x=0;
+S.forEach((s,i)=>{if(i)x+=gap[i-1];const b=document.createElement('button'),t=document.createElement('span');b.type='button';b.setAttribute('aria-label',s.n);b.style.left=t.style.left=(x/sum*100)+'%';t.textContent=s.n;b.onclick=()=>show(i);track.append(t,b)});
+function show(i){sel=i;track.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  const s=S[i],nx=S[i+1];
+  info.innerHTML='<h3></h3><p></p>';info.firstChild.textContent=s.n;
+  info.lastChild.textContent=(en?'Km '+fmt(s.km)+' from Bogor. ':'Km '+fmt(s.km)+' dari Bogor. ')+(nx?(en?fmt(nx.km-s.km)+' km to '+nx.n+'.':fmt(nx.km-s.km)+' km ke '+nx.n+'.'):(en?'End of the line.':'Stasiun akhir.'))}
+show(0);
+const names=['JR 205','Tokyo Metro 6000','CLI-125','CLI-225'],img=document.getElementById('trimg'),tabs=[...document.querySelectorAll('#tabs button')];
+tabs.forEach((b,i)=>b.onclick=()=>{tabs.forEach(t=>t.setAttribute('aria-pressed',t===b));img.src='img/tr'+i+'.jpg';img.alt=(en?names[i]+' in the game':'Rangkaian '+names[i]+' di dalam game')});
+const trans=[...document.querySelectorAll('[data-en]')];trans.forEach(e=>e.dataset.id=e.textContent);
+const note=document.getElementById('note'),lb=document.getElementById('lang');
+lb.onclick=()=>{en=!en;trans.forEach(e=>e.textContent=en?e.dataset.en:e.dataset.id);lb.textContent=en?'ID':'EN';document.documentElement.lang=en?'en':'id';note.style.display='none';show(sel)};
+/* pratinjau di claude.ai tidak mengizinkan unduhan */
+if(/claude/.test(location.hostname)){
+  document.getElementById('play').href='https://claude.ai/artifact/Kvik1szEUBLFj9Zfygysyp';
+  document.querySelectorAll('.dl').forEach(a=>a.onclick=e=>{e.preventDefault();note.textContent=en?'This is a preview. The download button works once the site is hosted.':'Ini pratinjau. Tombol unduh aktif setelah website di-hosting.';note.style.display='block';note.scrollIntoView({block:'center'})})}
+</script>
+</body>
+</html>
