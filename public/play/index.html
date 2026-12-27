@@ -1171,21 +1171,127 @@ function cab225(g){
   for(const x of[-.5,-1.12]){const z=x<-1?-7.75:-7.2;b(.46,.1,.44,0x17181b,x,1.82,z);b(.42,.72,.1,0x1d1e22,x,2.14,z+.24);b(.26,.18,.09,0x17181b,x,2.6,z+.24);cyl(.07,.55,0x2a2d31,x,1.5,z)}
   g.userData.upd=()=>{const k=[Math.round(st.v*36),bc(),st.door>0,st.panto,st.emg,Math.max(0,st.notch)].join();gauges.upd(k);tms.upd([Math.round(st.v*3.6),st.door>0].join())};
 }
+// ===== kabin CLI-125 (dari foto): dasbor hitam lebar, kursi tengah, tirai anyam, monitor CCTV =====
+function cab125(g){
+  const{B,b,pl,cyl}=cabKit(g);
+  const stat=(w,h,fn)=>tex(w,h,c=>fn(c,w,h));
+  const coil=(x,y0,y1,z,c)=>{for(let y=y0;y<y1;y+=.028){const t=new THREE.Mesh(new THREE.TorusGeometry(.022,.007,6,10),B(c));t.position.set(x,y,z);t.rotation.x=Math.PI/2;g.add(t)}};
+  b(2.9,.1,2.6,0x45484c,0,1.2,-8.5);b(2.9,.08,2.6,0xdadcdd,0,3.86,-8.5);
+  b(2.9,.3,.45,0xd5d7d8,0,3.7,-9.55);
+  for(const e of[-1,1]){const p=b(.2,1.55,.16,0xe2e3e2,e*1.36,3.0,-9.66);p.rotation.z=e*.07;const k=b(.05,1.5,.06,0x141518,e*1.24,3.0,-9.66);k.rotation.z=e*.07;
+    b(.06,2.7,2.6,0xcfd1cf,e*1.47,2.5,-8.5)}
+  // tirai anyam tembus pandang + wiper
+  const tirai=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.26),new THREE.MeshBasicMaterial({color:0x565c62,transparent:true,opacity:.42}));tirai.position.set(0,3.45,-9.68);g.add(tirai);
+  b(2.34,.028,.028,0xb9bdc1,0,3.31,-9.67);for(const x of[-1.17,1.17])b(.025,.5,.025,0xc7ccd2,x,3.14,-9.67);
+  for(const[x,r,l]of[[.82,-.62,.82],[.89,-.68,.72],[.9,-.12,.9]]){const w=b(.022,l,.02,0x17181b,x,2.78,-9.69);w.rotation.z=r}
+  // badan dasbor hitam & lemari putih di bawah
+  b(2.86,.66,.14,0x26272a,0,2.27,-9.5);b(2.88,.05,.2,0x101113,0,2.62,-9.48);
+  b(2.8,.1,.56,0x1b1c1f,0,1.96,-9.16).rotation.x=.08;b(2.82,.09,.07,0x4a5055,0,1.9,-8.86);
+  b(2.7,.62,.3,0xd9dad6,0,1.55,-9.2);for(const x of[-.85,.85])b(.9,.46,.02,0xcacbc7,x,1.53,-9.04);
+  // radio genggam + radio kereta di kiri
+  b(.2,.09,.06,0x0b0c0e,-1.06,2.55,-9.41);pl(.36,.15,stat(192,80,c=>{c.fillStyle="#111214";c.fillRect(0,0,192,80);c.fillStyle="#8fae8a";c.fillRect(50,14,62,26);txt(c,"CH 04",81,28,15,"#122");for(let i=0;i<5;i++){c.fillStyle=i?"#c8ccd0":"#e2572b";c.beginPath();c.arc(56+i*16,60,6,0,7);c.fill()}txt(c,"RADIO KA",150,26,14,"#ddd")}),-1.17,2.32,-9.42);
+  coil(-1.02,2.08,2.4,-9.38,0x0b0c0e);
+  // lampu indikator & tombol berlabel
+  const tombol=liveTex(560,380,(c,W,H)=>{c.fillStyle="#1d1e21";c.fillRect(0,0,W,H);c.strokeStyle="#4a4c50";c.lineWidth=3;c.strokeRect(3,3,W-6,H-6);
+    const jalan=st&&st.door==0,rem=st&&st.notch<0;
+    const lamp=(x,y,col,on,n)=>{c.fillStyle="#8d9094";c.beginPath();c.arc(x,y,25,0,7);c.fill();c.globalAlpha=on?1:.28;c.fillStyle=col;c.beginPath();c.arc(x,y,19,0,7);c.fill();c.globalAlpha=1;txt(c,n,x,y+44,14)};
+    lamp(62,52,"#ef4444",st&&st.emg,"WARNING");lamp(172,52,"#fb923c",false,"SOS");lamp(282,52,"#ef4444",rem&&st.v<.1,"BRAKE NOT RELEASE");lamp(388,52,"#35ff5a",rem,"AIR BRAKE APPLYING");lamp(496,52,"#22c55e",jalan,"ALL DOOR CLOSE");
+    lamp(172,166,"#facc15",true,"BUZZER");lamp(282,166,"#f1f5f9",false,"TEST LAMP");lamp(388,166,"#f1f5f9",false,"REMOTE RELEASE");lamp(496,166,"#64748b",false,"BOOST AIR COMP");
+    lamp(282,282,"#35ff5a",st&&st.panto!==false,"HSCB CLOSE");lamp(388,282,"#ef4444",st&&st.panto===false,"HSCB OPEN");lamp(496,282,"#22c55e",true,"RESET")});
+  pl(.68,.46,tombol.t,-.6,2.34,-9.42);
+  // layar TMS
+  const tms=liveTex(300,360,c=>{c.fillStyle="#10151c";c.fillRect(0,0,300,360);const v=st?Math.round(st.v*3.6):0,open=st&&st.door>0;
+    c.fillStyle="#1d2836";c.fillRect(0,0,300,42);txt(c,v+" km/h",80,22,24,"#7dff9a");txt(c,open?"PINTU BUKA":"PINTU TUTUP",215,22,17,open?"#ff6b6b":"#cbd5e1");
+    ["Kondisi kabin","Sumber daya sirkuit","Tegangan input (V)","Arus input (A)","Arus motor (A)","Suhu traksi","Tekanan silinder rem"].forEach((n,i)=>{c.fillStyle="#222b37";c.fillRect(12,58+i*36,276,30);c.textAlign="left";c.font="bold 15px sans-serif";c.fillStyle="#cbd5e1";c.fillText(n,20,73+i*36);
+      c.textAlign="right";c.fillStyle="#7dd3fc";c.fillText([st&&st.notch>0?"P"+st.notch:st&&st.notch<0?"B"+-st.notch:"N","ON","1500",st?Math.max(0,st.notch)*160:0,st?Math.max(0,st.notch)*95:0,"42 °C",bc()+" kPa"][i],280,73+i*36)});
+    c.fillStyle="#2563eb";c.fillRect(105,320,90,30);txt(c,"MENU",150,336,16)});
+  b(.36,.44,.03,0x0b0c0e,-.05,2.34,-9.43);pl(.32,.4,tms.t,-.05,2.34,-9.41);
+  // dua jarum: tegangan LAA & baterai
+  const jarum=liveTex(220,400,(c,W,H)=>{c.fillStyle="#1d1e21";c.fillRect(0,0,W,H);dial(c,110,100,82,3000,st&&st.panto===false?0:1500,"V","#e8ece4");txt(c,"CATENARY VOLTAGE",110,200,17);dial(c,110,300,82,150,104,"V","#e8ece4");txt(c,"BATTERY",110,390,15)});
+  pl(.26,.47,jarum.t,.3,2.34,-9.42);
+  // pelat peringatan
+  pl(.44,.21,stat(440,210,c=>{c.fillStyle="#141517";c.fillRect(0,0,440,210);c.strokeStyle="#d1d5db";c.lineWidth=4;c.strokeRect(6,6,428,198);txt(c,"Saat akan Urnot (Powering)",220,52,24);txt(c,"Untuk Perhatikan Nilai Tegangan LAA",220,96,21);txt(c,"1000 – 1800 VDC",220,155,40)}),.7,2.33,-9.42);
+  // monitor CCTV 4 layar
+  b(.48,.34,.06,0x08090a,1.18,2.33,-9.38).rotation.y=-.2;
+  pl(.43,.29,stat(430,290,c=>{const kotak=(x,y,bg,f)=>{c.fillStyle=bg;c.fillRect(x,y,213,128);f(x,y)};
+    const lorong=(x,y)=>{c.fillStyle="#d7dbd9";c.beginPath();c.moveTo(x+90,y+30);c.lineTo(x+125,y+30);c.lineTo(x+190,y+128);c.lineTo(x+25,y+128);c.fill();c.fillStyle="#2e8b57";for(let i=0;i<4;i++){c.fillRect(x+75-i*16,y+45+i*20,12,16);c.fillRect(x+128+i*16,y+45+i*20,12,16)}};
+    const meja=(x,y)=>{c.strokeStyle="#1b1d20";c.lineWidth=28;c.beginPath();c.arc(x+105,y+160,95,3.5,5.9);c.stroke();c.fillStyle="#e5e7eb";c.fillRect(x+120,y+25,50,30)};
+    kotak(0,0,"#6b7f86",lorong);kotak(217,0,"#8a8578",meja);kotak(0,132,"#7d7a6e",meja);kotak(217,132,"#5f6b5a",(x,y)=>{c.fillStyle="#c9ccc4";c.fillRect(x+80,y+10,130,60);c.fillStyle="#e11d48";c.beginPath();c.arc(x+55,y+55,18,0,7);c.fill()});
+    c.fillStyle="#1d9bf0";c.fillRect(0,262,430,28);for(let i=0;i<3;i++){c.fillStyle="#22c55e";c.beginPath();c.arc(24+i*70,276,9,0,7);c.fill()}}),1.172,2.33,-9.34,0,-.2);
+  // meja: tombol darurat kuning, gagang interkom, saklar putar
+  for(const x of[-1.17,1.17]){cyl(.062,.07,0xf2c200,x,2.04,-9.02);cyl(.034,.1,0xc4202a,x,2.07,-9.02)}
+  b(.12,.08,.08,0x141517,-.72,2.06,-9.08);coil(-.74,1.62,2.02,-8.82,0x08090a);coil(-.6,1.66,2.02,-8.82,0x08090a);b(.18,.035,.035,0x08090a,-.67,1.62,-8.82);
+  for(let i=0;i<4;i++)for(let j=0;j<2;j++){const x=-.45+i*.1,z=-9.14+j*.16;b(.07,.015,.09,0x0a0b0d,x,2.02,z);cyl(.022,.035,0x1f2124,x,2.04,z);b(.012,.02,.05,0xc7ccd2,x,2.06,z)}
+  // tuas traksi-rem model T (tangan kanan)
+  b(.16,.06,.3,0x101113,.34,2.04,-9.02);
+  const lv=new THREE.Group();lv.position.set(.34,2.06,-9.02);g.add(lv);cyl(.018,.22,0xc7ccd2,0,.11,0,0,lv);b(.24,.05,.06,0x141518,0,.23,0,lv);g.userData.lever=lv;
+  cyl(.035,.05,0x141518,.56,2.05,-8.98);
+  for(const[x,z,c]of[[.82,-9.1,0xc4202a],[.96,-9.06,0x22c55e],[.84,-8.95,0x9f1239],[.98,-8.92,0xf1f5f9]]){cyl(.033,.02,0xd5d8db,x,2.015,z);cyl(.022,.035,c,x,2.02,z)}
+  // kursi masinis hitam di tengah (rendah, tidak menutup pandangan)
+  b(.56,.1,.46,0x1b1c1f,0,1.62,-8.2);b(.52,.56,.1,0x202126,0,1.92,-7.95);b(.3,.14,.09,0x1b1c1f,0,2.27,-7.95);cyl(.08,.4,0x2a2d31,0,1.4,-8.2);
+  g.userData.upd=()=>{const k=[Math.round(st.v*36),st.notch,st.door>0,st.panto,st.emg].join();tombol.upd(k);tms.upd(k);jarum.upd(String(st.panto!==false))};
+}
+
+// ===== kabin Tokyo Metro 6000 (dari foto): meja di kiri, speedometer analog bertudung, visor hijau =====
+function cab6000(g){
+  const{B,b,pl,cyl}=cabKit(g);
+  const coil=(x,y0,y1,z,c)=>{for(let y=y0;y<y1;y+=.03){const t=new THREE.Mesh(new THREE.TorusGeometry(.024,.008,6,10),B(c));t.position.set(x,y,z);t.rotation.x=Math.PI/2;g.add(t)}};
+  b(2.9,.1,2.6,0x55564f,0,1.2,-8.5);b(2.9,.08,2.6,0xd8d6cc,0,3.86,-8.5);
+  b(2.9,.26,.4,0xcfcdc2,0,3.72,-9.56);
+  for(const e of[-1,1]){b(.16,1.6,.14,0xc4c2b7,e*1.38,3.0,-9.68);b(.06,2.7,2.6,0xc9c7bc,e*1.47,2.5,-8.5)}
+  b(.07,1.5,.09,0x3a3d40,.22,3.0,-9.68);                         // pilar kaca tengah
+  for(const[x,w]of[[-.55,1.0],[.82,.82]]){const v=new THREE.Mesh(new THREE.PlaneGeometry(w,.24),new THREE.MeshBasicMaterial({color:0x2f7a5a,transparent:true,opacity:.55}));v.position.set(x,3.47,-9.64);g.add(v);b(w,.02,.02,0x2b2f31,x,3.35,-9.63)}
+  for(const[x,r]of[[-.95,.42],[.1,.5],[.42,.55]]){const w=b(.022,.8,.02,0x141518,x,2.72,-9.7);w.rotation.z=r}
+  b(2.9,.86,.22,0xd2d0c5,0,1.66,-9.55);
+  // kiri: pelat perak + tuas traksi kenop krem
+  b(.56,.34,.5,0xcfcdc2,-1.08,1.75,-9.12);b(.56,.05,.5,0xb9bfc5,-1.08,1.95,-9.12);cyl(.1,.025,0xd7dbdf,-1.12,1.99,-9.1);
+  const lv=new THREE.Group();lv.position.set(-1.12,2.0,-9.1);g.add(lv);cyl(.03,.12,0xaeb4ba,0,.06,0,0,lv);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(.062,16,12),B(0xd8bf90));knob.position.y=.15;lv.add(knob);g.userData.lever=lv;
+  cyl(.04,.05,0xc7ccd2,-.9,2.0,-9.22);
+  // kotak instrumen hitam: lampu, speedometer bertudung, manometer, saklar berlabel kuning
+  b(.9,.46,.16,0x141517,-.45,2.27,-9.38);b(.4,.06,.12,0x0b0c0d,-.45,2.52,-9.28);
+  b(.92,.24,.36,0x17181b,-.45,1.9,-9.12);
+  const lampu=liveTex(150,200,c=>{c.fillStyle="#101113";c.fillRect(0,0,150,200);
+    for(let i=0;i<3;i++){c.fillStyle=(i==0&&st&&st.door>0)||(i==1&&st&&st.emg)?"#ff3b3b":"#5a1d1d";c.fillRect(30+i*34,22,26,22)}
+    for(let i=0;i<3;i++){c.fillStyle=i==1&&st&&st.door==0?"#ffe08a":"#8d8a74";c.fillRect(48+i*34,70,22,66)}
+    c.fillStyle="#c8a21c";c.fillRect(8,70,20,100);c.fillStyle=st&&st.notch<0?"#ff5a2a":"#4a2012";c.fillRect(44,164,50,16)});
+  pl(.19,.3,lampu.t,-.76,2.29,-9.295);
+  const speed=liveTex(320,320,c=>{c.clearRect(0,0,320,320);const v=st?st.v*3.6:0;dial(c,160,165,138,120,v,"km/h","#e9e6da",true);
+    c.fillStyle="#f39a1e";c.fillRect(104,58,112,40);txt(c,"SF "+(st&&st.trip&&st.trip.air?6:10),160,79,28,"#141517")});
+  pl(.38,.38,speed.t,-.43,2.3,-9.29,0,0,g,true);
+  b(.2,.3,.02,0x0b0c0d,-.1,2.28,-9.29);pl(.12,.03,tex(128,32,c=>{c.fillStyle="#141517";c.fillRect(0,0,128,32);txt(c,"ATC",64,17,20)}),-.1,2.36,-9.275);
+  const mano=liveTex(400,190,c=>{c.fillStyle="#141517";c.fillRect(0,0,400,190);const br=st?bc():0;
+    dial(c,100,92,76,1000,780-br*.15,"kPa","#e9e6da");dial(c,300,92,76,1000,br,"BC","#e9e6da",true)});
+  pl(.56,.266,mano.t,-.48,2.035,-9.02,-1.05);
+  for(let i=0;i<7;i++){const x=-.78+i*.1;b(.075,.015,.07,0x23252a,x,2.035,-8.9);b(.025,.05,.02,0x08090a,x,2.06,-8.9);b(.075,.008,.025,0xf2c200,x,2.035,-8.845)}
+  cyl(.04,.04,0xc4202a,-.45,1.86,-8.92,Math.PI/2);
+  // dudukan putih + soket kunci perak & handel rem
+  b(.34,.82,.34,0xd6d4c9,.18,1.55,-9.1);b(.4,.05,.4,0xb9bfc5,.18,1.98,-9.1);cyl(.085,.13,0xc7ccd2,.18,2.07,-9.1);cyl(.04,.14,0x55595e,.18,2.08,-9.1);
+  const rem=new THREE.Group();rem.position.set(.18,2.16,-9.1);g.add(rem);b(.3,.035,.05,0xaeb4ba,.14,0,0,rem);b(.08,.06,.08,0x17181b,.3,0,0,rem);
+  // kanan: perangkat radio putih dengan kenop dan speaker
+  b(.78,.78,.46,0xd2d0c5,.92,1.55,-9.15);b(.8,.04,.48,0x2a2c2f,.92,1.96,-9.15);
+  b(.5,.22,.3,0xe4e2da,.86,2.09,-9.2);b(.22,.12,.22,0xe4e2da,.76,2.26,-9.22);b(.22,.2,.24,0xdcdad1,1.02,2.29,-9.22);
+  for(const x of[.71,.82])cyl(.028,.07,0x141517,x,2.355,-9.2);
+  for(let i=0;i<5;i++)b(.1,.012,.012,0x6b6d68,.74,2.03+i*.028,-9.045);
+  for(const x of[.92,1.04]){cyl(.035,.03,0x8a9096,x,2.07,-9.04,Math.PI/2);cyl(.018,.04,0x141517,x,2.07,-9.035,Math.PI/2)}
+  b(.82,.03,.03,0xc7ccd2,.95,1.98,-8.86);
+  // layar kecil di tiang hitam
+  b(.06,.6,.06,0x141517,.66,2.28,-9.46);b(.36,.26,.06,0x0e0f11,.66,2.7,-9.44);
+  const lcd=liveTex(320,220,c=>{c.fillStyle="#123a52";c.fillRect(0,0,320,220);const v=st?Math.round(st.v*3.6):0;
+    for(let i=0;i<5;i++){c.fillStyle="#2f9fd0";c.fillRect(12,18+i*30,88,20)}txt(c,String(v),215,82,92,"#6dff7a");txt(c,"km/h",215,142,22,"#cbd5e1");
+    txt(c,st&&st.notch>0?"P"+st.notch:st&&st.notch<0?"B"+-st.notch:"N",290,30,28,"#ffe08a");c.fillStyle="#0b2233";c.fillRect(0,180,320,40);txt(c,st&&st.door>0?"PINTU TERBUKA":"PINTU TERTUTUP",160,200,20,"#ffd54a")});
+  pl(.32,.22,lcd.t,.66,2.7,-9.405);
+  // gagang telepon krem & kabel spiral di dinding kiri
+  b(.14,.42,.08,0x8a7a55,-1.34,2.62,-9.3);b(.08,.36,.08,0xd2bd8c,-1.3,2.62,-9.23);for(const y of[2.82,2.42])b(.12,.09,.1,0xd2bd8c,-1.29,y,-9.21);
+  coil(-1.36,2.02,2.46,-9.22,0xbfae86);coil(-1.34,2.86,3.5,-9.34,0x17181b);
+  cyl(.03,.26,0x17181b,-1.1,2.32,-9.36).rotation.z=Math.PI/2;
+  g.userData.upd=()=>{rem.rotation.y=-.3+Math.min(0,st.notch)*.13;const k=[Math.round(st.v*36),st.notch,st.door>0,st.emg].join();lampu.upd(k);speed.upd(k);mano.upd(k);lcd.upd(k)};
+}
 function interiors(k){
   // kabin masinis (depan = -z)
   cabG=new THREE.Group();const g=cabG;
   dashT=new THREE.CanvasTexture($("gauge"));
-  if(k==0)cab205(g);else if(k==3)cab225(g);else{
-  box(2.9,.1,2.1,0x3b3f45,0,1.2,-8.7,g);box(2.9,.1,2.1,0xd7d9d3,0,3.82,-8.7,g);
-  box(2.9,.95,.5,0x56636b,0,1.75,-9.45,g);const desk=box(2.7,.1,.7,0x2c343c,0,2.24,-9.25,g);desk.rotation.x=.12;
-  for(const x of[-1.43,1.43,.42]){box(x===.42?.07:.14,1.6,.14,0x2b3037,x,3,-9.7,g)}box(2.9,.3,.14,0x2b3037,0,3.68,-9.7,g);
-  for(const x of[-1.45,1.45]){box(.06,1.3,2,0xcfd2cc,x,1.85,-8.7,g);box(.06,.45,2,0xcfd2cc,x,3.6,-8.7,g);box(.06,.9,.1,0x555c63,x,2.95,-8.5,g)}
-  dash=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({map:dashT,transparent:true}));dash.position.set(-.55,2.48,-9.25);dash.rotation.x=-.45;g.add(dash);
-  for(let i=0;i<4;i++)box(.07,.03,.07,new THREE.MeshBasicMaterial({color:[0x22c55e,0xf59e0b,0xef4444,0xe5e7eb][i]}),-.1+i*.13,2.34,-9.18,g);
-  box(.5,.06,.4,0x101418,.95,2.32,-9.2,g);
-  const lv=new THREE.Group();lv.position.set(-.95,2.3,-9.1);g.add(lv);box(.05,.24,.05,0xc0c4ca,0,.1,0,lv);box(.26,.07,.07,0x15181c,0,.24,0,lv);g.userData.lever=lv;
-  box(.5,.1,.45,0x1d4ed8,.8,1.85,-8.2,g);box(.5,.6,.08,0x1d4ed8,.8,2.15,-7.95,g);
-  }
+  [cab205,cab6000,cab125,cab225][k](g);
   mine[0].add(g);
   // kereta penumpang: bangku memanjang
   paxG=new THREE.Group();const q=paxG;leaves=[];
@@ -1573,7 +1679,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=17;
+const VERSI=18;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
@@ -1654,8 +1760,8 @@ function draw(){
     const open=st.door>.5?1:0;st.open=(st.open||0)+(open-(st.open||0))*.08;leaves.forEach(l=>{l.d.position.z=l.w.position.z=l.z+l.e*.62*st.open});
     cabG.userData.lever.rotation.x=-(st.notch+2)*.08;if(inCab&&cabG.userData.upd)cabG.userData.upd()}
   if((inCab||inPax)&&mine){const car=mine[inCab?0:2];car.updateMatrixWorld();
-    const real=st.k==0||st.k==3,eye=inCab?new THREE.Vector3(real?-.3:-.55,real?3.08:3.05,real?-7.65:-7.9):new THREE.Vector3(0,2.85,6);
-    const d=new THREE.Vector3(-Math.sin(view.yaw)*Math.cos(view.pitch),-Math.sin(view.pitch)-(inCab?(real?.2:.08):0),-Math.cos(view.yaw)*Math.cos(view.pitch));
+    const eye=inCab?new THREE.Vector3([-.3,-.42,0,-.3][st.k],3.08,st.k==2?-7.6:-7.65):new THREE.Vector3(0,2.85,6);
+    const d=new THREE.Vector3(-Math.sin(view.yaw)*Math.cos(view.pitch),-Math.sin(view.pitch)-(inCab?.2:0),-Math.cos(view.yaw)*Math.cos(view.pitch));
     const laju=Math.min(1,st.v/18),jt=x=>{const m=((x%25)+25)%25;return m<1.2?Math.sin(m/1.2*Math.PI):0};
     eye.y+=laju*(Math.sin(st.s*2.3)*.004+Math.sin(st.s*.9)*.005+(jt(st.s)+jt(st.s-2.1))*.011);eye.x+=laju*Math.sin(st.s*.31)*.014;
     camera.position.copy(car.localToWorld(eye.clone()));camera.lookAt(car.localToWorld(eye.add(d)));camera.rotateZ(laju*Math.sin(st.s*.17)*.006);camera.fov=Math.min(95,70*view.zoom)}
