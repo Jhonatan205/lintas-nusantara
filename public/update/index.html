@@ -117,7 +117,14 @@ body.kabin #desk{display:none}
 #cover{display:flex;flex-direction:column}
 #cover>div{flex:none;width:calc(100% - 24px);box-sizing:border-box;margin:auto}
 #cover div div{max-width:none}#cover .sub{margin:0 auto 14px}
-body:has(>#cover:not([style*="none"]))>:not(#cover,canvas,script){visibility:hidden!important}
+body:has(>#cover:not([style*="none"]))>:not(#cover,#notif,canvas,script){visibility:hidden!important}
+#notif{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;box-sizing:border-box;max-width:calc(100% - 20px);width:max-content;padding:5px 6px 5px 14px;border-radius:14px;background:#111a2bf5;border:1px solid #ff5a3c;box-shadow:0 8px 24px #000a;color:#fff;font-size:12px;line-height:1.3;text-align:left}
+body:has(>#cover:not([style*="none"]))>#notif{top:4px}
+body:has(>#notif:not([hidden]))>#cover{padding-top:48px}
+body:has(>#notif:not([hidden])) #updPakai{display:none}
+#notif[hidden]{display:none}
+#notif button{flex:none;margin:0;width:auto;padding:7px 12px;font-size:12px;font-weight:800;border-radius:10px}
+#notifYa{background:linear-gradient(90deg,#e11d2e,#ff5a3c);color:#fff}
 </style>
 </head>
 <body>
@@ -133,6 +140,7 @@ body:has(>#cover:not([style*="none"]))>:not(#cover,canvas,script){visibility:hid
 <div id="desk"></div>
 <div id="right"><div id="levers"><div class="tuas" id="tl"><small>TRAKSI</small><div class="rel"><div class="isi"></div><div class="knob">0</div></div></div><div class="tuas" id="bl"><small>REM</small><div class="rel"><div class="isi"></div><div class="knob">0</div></div></div></div><button id="emg" style="background:#b91c1c">Darurat</button></div>
 <div id="putar" class="aktif">📱↻<p data-t="putar"></p><button type="button" data-t="tetap" onclick="this.parentNode.classList.remove('aktif')"></button></div>
+<div id="notif" role="status" hidden><span id="notifTeks"></span><button id="notifYa" type="button"></button><button id="notifNanti" type="button"></button></div>
 <div id="cover"><div>
   <span class="badge" data-t="badge"></span><h1>Lintas Nusantara</h1><div class="sub">Bogor ⇄ Jakarta Kota · 24 <span data-t="stations"></span></div>
   <section id="pHome">
@@ -1728,17 +1736,26 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=22;
+const VERSI=24;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
-window.pembaruan=(k)=>{$("updStat").textContent="· "+PESAN[k][LG[CFG.lang]||0];if(k==="siap")$("updPakai").hidden=false};
+const NOTIF={siap:["Pembaruan game sudah siap","A game update is ready","ゲームの更新があります","Доступно обновление игры"],
+ ulang:["Pembaruan siap. Perjalanan ini akan diulang.","Update ready. This trip will restart.","更新があります。運転は最初からになります。","Обновление готово. Поездка начнётся заново."],
+ ya:["Pasang","Install","適用","Обновить"],muat:["Muat ulang","Reload","再読み込み","Перезагрузить"],nanti:["Nanti","Later","後で","Позже"]};
+let adaUpdate=false;
+function notifUpdate(){const i=LG[CFG.lang]||0;adaUpdate=true;$("notifTeks").textContent=NOTIF[st.run?"ulang":"siap"][i];$("notifYa").textContent=NOTIF[window.AndroidUpdate?"ya":"muat"][i];$("notifNanti").textContent=NOTIF.nanti[i];$("notif").hidden=false}
+$("notifNanti").onclick=()=>$("notif").hidden=true;
+$("notifYa").onclick=()=>window.AndroidUpdate?AndroidUpdate.apply():location.reload();
+window.pembaruan=(k)=>{$("updStat").textContent="· "+PESAN[k][LG[CFG.lang]||0];if(k==="siap"){$("updPakai").hidden=false;notifUpdate()}};
 function cekUpdate(){const u=$("updUrl").value.trim().replace(/\/(index\.html|version\.json)?$/,"");try{localStorage.setItem("ln_upd",u)}catch(e){}
   if(!/^https:\/\//.test(u))return pembaruan("gagal");pembaruan("cek");AndroidUpdate.check(u,VERSI)}
 $("ver").textContent="0.1."+(VERSI-15);
 if(window.AndroidUpdate){AndroidUpdate.ready();$("upd").hidden=false;try{$("updUrl").value=localStorage.getItem("ln_upd")||""}catch(e){}
   if(!$("updUrl").value)$("updUrl").value="https://jtc-trainsim.pages.dev/update";
-  $("updCek").onclick=cekUpdate;$("updPakai").onclick=()=>AndroidUpdate.apply();if($("updUrl").value)cekUpdate()}
+  $("updCek").onclick=cekUpdate;$("updPakai").onclick=()=>AndroidUpdate.apply();if($("updUrl").value)cekUpdate();
+  setInterval(()=>{if(!adaUpdate)cekUpdate()},3e5)}
+else if(location.hostname.endsWith("pages.dev")){const cekWeb=()=>{if(!adaUpdate)fetch("/update/version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.version>VERSI)notifUpdate()}).catch(()=>{})};cekWeb();setInterval(cekWeb,3e5)}
 function halaman(id){document.querySelectorAll("section").forEach(e=>e.hidden=e.id!==id);$("cover").scrollTop=0}
 function tombolKembali(){const c=$("cover");if(st.run){st.run=false;halaman("pHome");c.style.display="flex";return true}if($("pHome").hidden){halaman("pHome");return true}return false}
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>halaman(b.dataset.go)));
