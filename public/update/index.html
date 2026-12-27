@@ -153,7 +153,7 @@ body:has(>#notif:not([hidden])) #updPakai{display:none}
   </section>
   <section id="pPlay" hidden>
     <label data-t="sched"></label><select id="sched"></select>
-    <label data-t="train"></label><select id="train"><option value="0">JR 205</option><option value="1">Tokyo Metro 6000</option><option value="2">CLI-125</option><option value="3">CLI-225</option></select>
+    <label data-t="train"></label><select id="train"><option value="0">JR 205 (SF8)</option><option value="1">Tokyo Metro 6000 (SF10)</option><option value="2">CLI-125 (SF12)</option><option value="3">CLI-225 (SF12)</option></select>
     <label data-t="from"></label><select id="from"></select>
     <label data-t="time"></label><select id="time"><option value="wib" data-t="wib"></option><option value="7" data-t="pagi"></option><option value="12" data-t="siang"></option><option value="17" data-t="sore"></option><option value="20" data-t="malam"></option></select>
     <button id="start" data-t="start"></button><button data-go="pHome" data-t="back"></button>
@@ -192,6 +192,7 @@ const TRIPS=[{n:"Bebas ke Jakarta Kota",d:1},{n:"Bebas ke Bogor",d:-1},
 TRIPS.forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t.n;$("sched").appendChild(o)});
 let D=1,X0=0,DEST="MANGGARAI";
 // peron & posisi berhenti: tiap stamformasi (SF) berhenti di tengah peron
+const SF=[8,10,12,12,6]; // stamformasi: JR 205, TM 6000, CLI-125, CLI-225, KA Bandara
 let MYN=10,MYAIR=false;
 const plat=(i,air)=>air&&i==16?[stations[i].s-145,145]:[stations[i].s-124,124];   // [tengah, setengah panjang]
 const platEnd=(i,d,air)=>{const[c,h]=plat(i,air);return c+d*h};
@@ -1147,8 +1148,11 @@ function pose(c,m,at_,flip){const f=at_(m+6.8),b=at_(m-6.8),dx=f[0]-b[0],dy=f[1]
 function place(cars,s,off,dir,air){let m=s-dir*10*rapat(s);cars.forEach((c,i)=>{if(i)m-=dir*20.1*rapat(m);pose(c,m,t=>{const[x,y]=route(t,dir,air);return[cx(t)+x,y]},dir<0);c.visible=m>-250&&m<END+80&&Math.abs(m-st.s)<farView})}
 let ai=[],lowT=[],parked=[];
 function placeLow(cars,s,x){cars.forEach((c,i)=>{const m=s-i*20.1;pose(c,m,t=>[cx(t)+x,-.45],false);c.visible=Math.abs(m-st.s)<farView})}
-function stepLow(){const M0=L("Manggarai");for(const t of lowT){const p=(st.t*t.v+t.o)%2,k=p<1?p:2-p;placeLow(t.cars,M0-230+smooth(k)*440,t.x)}
-  for(const t of parked)placeLow(t.cars,L("Manggarai")+t.d,t.x)}
+function muat(x,n,pusat){ // rentang posisi kepala terpanjang/terdekat yang muat di rel x
+  const on=m=>SEG.some(q=>!q.up&&m>=q.a-1&&m<=q.e+1&&Math.abs(segX(q,m)-x)<.6),ok=s=>{for(let i=0;i<n;i++){const m=s-i*20.1;if(!on(m-9.5)||!on(m+9.5))return false}return true};
+  let hasil=null,jarak=1e9,a=null;for(let s=pusat-800;s<=pusat+801;s+=2){if(s<=pusat+800&&ok(s)){if(a===null)a=s}else if(a!==null){const b=s-2,j=Math.max(0,a-pusat,pusat-b);if(j<jarak){jarak=j;hasil=[a,b]}a=null}}return hasil}
+function stepLow(){const M0=L("Manggarai");for(const t of lowT){const p=(st.t*t.v+t.o)%2,k=p<1?p:2-p;placeLow(t.cars,t.r[0]+smooth(k)*(t.r[1]-t.r[0]),t.x)}
+  for(const t of parked)placeLow(t.cars,t.s,t.x)}
 function stepAIlama(dt){for(const a of ai){
   if(a.wait>0){a.wait-=dt;continue}
   const prev=a.s;a.s+=a.dir*18*dt;
@@ -1253,7 +1257,7 @@ function cab225(g){
   b(.72,.62,.3,0x25282d,-.98,2.34,-9.36).rotation.y=.25;
   const tms=liveTex(400,300,c=>{c.fillStyle="#0d1b2e";c.fillRect(0,0,400,300);c.fillStyle="#233a5c";c.fillRect(0,0,400,34);
     const v=st?Math.round(st.v*3.6):0,open=st&&st.door>0;txt(c,v+" km/h",70,18,20);txt(c,"Doors",200,18,20);txt(c,"1500 V",330,18,18);
-    for(let r=0;r<2;r++)for(let i=0;i<6;i++){const x=24+i*60,y=58+r*66;c.fillStyle="#e8eef4";c.fillRect(x,y,54,40);c.fillStyle=open?"#ef4444":"#22c55e";for(let k=0;k<4;k++)c.fillRect(x+5+k*12,y+28,8,8);txt(c,"SF"+(r*6+i+1),x+27,y+13,13,"#123")}
+    for(let r=0;r<2;r++)for(let i=0;i<6&&r*6+i<MYN;i++){const x=24+i*60,y=58+r*66;c.fillStyle="#e8eef4";c.fillRect(x,y,54,40);c.fillStyle=open?"#ef4444":"#22c55e";for(let k=0;k<4;k++)c.fillRect(x+5+k*12,y+28,8,8);txt(c,"SF"+(r*6+i+1),x+27,y+13,13,"#123")}
     for(let i=0;i<8;i++){c.fillStyle=["#22c55e","#3b82f6","#f59e0b","#a855f7","#ef4444","#64748b","#eab308","#ec4899"][i];c.fillRect(70+i*34,206,18,30)}
     c.fillStyle="#facc15";c.fillRect(290,252,90,16);for(let i=0;i<7;i++){c.fillStyle="#93c5fd";c.fillRect(6+i*56,276,52,20)}});
   b(.52,.42,.03,0x0b0c0e,-.95,2.36,-9.18).rotation.y=.25;pl(.45,.34,tms.t,-.944,2.36,-9.155,0,.25);
@@ -1372,7 +1376,7 @@ function cab6000(g){
     c.fillStyle="#c8a21c";c.fillRect(8,70,20,100);c.fillStyle=st&&st.notch<0?"#ff5a2a":"#4a2012";c.fillRect(44,164,50,16)});
   pl(.19,.3,lampu.t,-.76,2.29,-9.295);
   const speed=liveTex(320,320,c=>{c.clearRect(0,0,320,320);const v=st?st.v*3.6:0;dial(c,160,165,138,120,v,"km/h","#e9e6da",true);
-    c.fillStyle="#f39a1e";c.fillRect(104,58,112,40);txt(c,"SF "+(st&&st.trip&&st.trip.air?6:10),160,79,28,"#141517")});
+    c.fillStyle="#f39a1e";c.fillRect(104,58,112,40);txt(c,"SF "+MYN,160,79,28,"#141517")});
   pl(.38,.38,speed.t,-.43,2.3,-9.29,0,0,g,true);
   b(.2,.3,.02,0x0b0c0d,-.1,2.28,-9.29);pl(.12,.03,tex(128,32,c=>{c.fillStyle="#141517";c.fillRect(0,0,128,32);txt(c,"ATC",64,17,20)}),-.1,2.36,-9.275);
   const mano=liveTex(400,190,c=>{c.fillStyle="#141517";c.fillRect(0,0,400,190);const br=st?bc():0;
@@ -1648,12 +1652,12 @@ function setupSemboyan(from,air){
   if(!SM){buildSem();SM.all.forEach(o=>panggang(o.g))}
   for(const d of[1,-1])for(const q of SM.sig[d]){q.done=false;q.asp="g"}
   const p0=stopS(from,D),lo=stopS(0,-1),hi=END,keep=DEST,k=st.k;
-  const make=(d,isAir,off,n)=>{DEST=d>0?(isAir?"BANDARA SOETTA":"JAKARTA KOTA"):"BOGOR";
-    const a={cars:buildTrain(isAir?4:(k+1+ai.length)%4,isAir?6:n),air:isAir,dir:d,n:isAir?6:n,len:(isAir?6:n)*20.1,on:false,s:0,v:0,wait:0,i:0,cd:5};
+  const make=(d,isAir,off)=>{const jenis=isAir?4:(k+1+ai.length)%4,n=SF[jenis];DEST=d>0?(isAir?"BANDARA SOETTA":"JAKARTA KOTA"):"BOGOR";
+    const a={cars:buildTrain(jenis,n),air:isAir,dir:d,n,len:n*20.1,on:false,s:0,v:0,wait:0,i:0,cd:5};
     ai.push(a);const s=p0+D*off;if(off!==null&&s>lo+20&&s<hi-20&&clearAt(a,s))spawn(a,s);else a.cars.forEach(c=>c.visible=false)};
   ai=[];
-  make(D,false,air?8000:4600,8);make(D,false,-1400,8);make(D,true,-3800,6);
-  make(-D,false,800,8);make(-D,false,4200,8);make(-D,true,2400,6);
+  make(D,false,air?8000:4600);make(D,false,-1400);make(D,true,-3800);
+  make(-D,false,800);make(-D,false,4200);make(-D,true,2400);
   DEST=keep}
 function exitSig(i){return SM.sig[D].find(q=>q.type=="keluar"&&q.i===i)}
 function aspects(){for(const d of[1,-1]){const a=SM.sig[d],t=trains(d);
@@ -1737,13 +1741,13 @@ const txtT=(c,t,...r)=>txt(c,tr(t),...r);
 function begin(){
   const trip=TRIPS[+$("sched").value],k=trip.air?4:+$("train").value,low=CFG.gfx==="low";
   D=trip.d;X0=D>0?0:OTHER;DEST=trip.air&&D>0?"BANDARA SOETTA":D>0?"JAKARTA KOTA":"BOGOR";
-  MYAIR=!!trip.air;MYN=trip.air?6:[10,10,12,12][k];
+  MYAIR=!!trip.air;MYN=SF[k];
   let from=+$("from").value;if(D>0&&from>=lastSt(trip.air))from=0;if(D<0&&from==0)from=trip.from??lastSt(trip.air);if(from>lastSt(trip.air))from=lastSt(trip.air);
   terapkan();
   buangKAJJ();kjSudah={};if(mine)mine.forEach(c=>scene.remove(c));[...lowT,...parked].forEach(a=>a.cars.forEach(c=>scene.remove(c)));ai.forEach(a=>a.cars.forEach(c=>scene.remove(c)));
-  mine=buildTrain(k,trip.air?6:[10,10,12,12][k]);interiors(k);
-  DEST="JAKARTA KOTA";lowT=[[0,-19,.011,0],[1,-28,.009,.7],[3,-58,.012,1.2],[2,-67,.008,.4]].map(([t,x,v,o])=>({cars:buildTrain(t,6),x,v,o}));
-  parked=[[2,24,-480],[0,36,-480],[1,48,-480],[3,-84,-60],[2,-100,-60],[0,-76,-420],[1,-92,-400],[3,-108,-430],[2,-55,-800]].map(([t,x,d])=>({cars:buildTrain(t,5),x,d}));
+  mine=buildTrain(k,SF[k]);interiors(k);
+  DEST="JAKARTA KOTA";lowT=[[0,-19,.011,0],[1,-28,.009,.7],[3,-58,.012,1.2],[2,-67,.008,.4]].flatMap(([t,x,v,o])=>{const M0=L("Manggarai"),r=muat(x,SF[t],M0);return r?[{cars:buildTrain(t,SF[t]),x,v,o,r:[Math.max(r[0],M0-230),Math.min(r[1],M0+440)].map(p=>Math.max(r[0],Math.min(r[1],p)))}]:[]});
+  parked=[[2,24,-480],[0,36,-480],[1,48,-480],[3,-84,-60],[2,-100,-60],[0,-76,-420],[1,-92,-400],[3,-108,-430],[2,-55,-800]].flatMap(([t,x,d])=>{const p=L("Manggarai")+d,r=muat(x,SF[t],p);return r?[{cars:buildTrain(t,SF[t]),x,s:Math.max(r[0],Math.min(r[1],p))}]:[]});
   DEST=trip.air&&D>0?"BANDARA SOETTA":D>0?"JAKARTA KOTA":"BOGOR";
   const s0=stopS(from,D);
   DEST=D>0?"BOGOR":"MANGGARAI";
@@ -1836,7 +1840,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=27;
+const VERSI=28;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
