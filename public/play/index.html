@@ -177,12 +177,12 @@ body:has(>#notif:not([hidden])) #updPakai{display:none}
 "use strict";
 const $=id=>document.getElementById(id);
 // nama stasiun + perkiraan jarak (km) dari stasiun sebelumnya, skala 1:1
-const ST=[["Bogor",0],["Cilebut",7.514],["Bojonggede",4.331],["Citayam",5.205],["Depok",5.076],["Depok Baru",1.584],["Pondok Cina",2.727],["Universitas Indonesia",1.109],["Universitas Pancasila",2.364],["Lenteng Agung",0.929],["Tanjung Barat",2.75],["Pasar Minggu",2.741],["Pasar Minggu Baru",2.38],["Duren Kalibata",1.041],["Cawang",1.329],["Tebet",1.685],["Manggarai",2.155],["Cikini",1.59],["Gondangdia",1.75],["Juanda",2.015],["Sawah Besar",1.149],["Mangga Besar",0.906],["Jayakarta",1.08],["Jakarta Kota",1.4]]; // selisih letak km resmi
+const ST=[["Bogor",0],["Cilebut",7.514],["Bojonggede",4.331],["Citayam",5.205],["Depok",5.076],["Depok Baru",1.584],["Pondok Cina",2.727],["Universitas Indonesia",1.109],["Universitas Pancasila",2.364],["Lenteng Agung",0.929],["Tanjung Barat",2.75],["Pasar Minggu",2.741],["Pasar Minggu Baru",2.38],["Duren Kalibata",1.041],["Cawang",1.329],["Tebet",1.685],["Manggarai",2.155],["Cikini",1.59],["Gondangdia",1.75],["Gambir",1.01],["Juanda",1.005],["Sawah Besar",1.149],["Mangga Besar",0.906],["Jayakarta",1.08],["Jakarta Kota",1.4]]; // selisih letak km resmi
 let acc=320;const stations=ST.map(([n,k])=>({n,s:acc+=k?k*1000:0}));
 const END=acc+60,L=n=>stations.find(t=>t.n===n).s,MR=16,N=stations.length-1,lastSt=air=>air?MR:N,ME=L("Manggarai")+220;
-stations.forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t.n;$("from").appendChild(o)});
+stations.forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t.n;o.hidden=o.disabled=t.n==="Gambir";$("from").appendChild(o)});
 // menit sejak Bogor (per stasiun sebagian perkiraan)
-const OFF=[0,9,15,21,27,31,34,37,40,42,45,49,52,54,57,60,64,68,71,75,77,79,82,86],BOFF={0:0,5:30,16:52},BUP={0:62,5:30,16:0};
+const OFF=[0,9,15,21,27,31,34,37,40,42,45,49,52,54,57,60,64,68,71,73,75,77,79,82,86],BOFF={0:0,5:30,16:52},BUP={0:62,5:30,16:0};
 const hm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(Math.floor(m%60)).padStart(2,"0");
 const TRIPS=[{n:"Bebas ke Jakarta Kota",d:1},{n:"Bebas ke Bogor",d:-1},
  ...[["KA 1131",240],["KA 1133",245],["KRL",361],["KA 1199",455]].map(([k,m])=>({n:k+" · Bogor "+hm(m)+" → Jakarta Kota",d:1,dep:m})),
@@ -196,7 +196,7 @@ let MYN=10,MYAIR=false;
 const plat=(i,air)=>air&&i==16?[stations[i].s-145,145]:[stations[i].s-124,124];   // [tengah, setengah panjang]
 const platEnd=(i,d,air)=>{const[c,h]=plat(i,air);return c+d*h};
 const stopS=(i,d,n=MYN,air=MYAIR)=>plat(i,air)[0]+d*n*10.05;
-const isStop=(i,air)=>!air||i==0||i==5||i==16;
+const isStop=(i,air)=>stations[i].n!=="Gambir"&&(!air||i==0||i==5||i==16);   // KRL melintas langsung di Gambir
 const nextStop=(i,d,air)=>{do i+=d;while(i>=0&&i<=lastSt(air)&&!isStop(i,air));return i};
 const schedAt=i=>{const t=st.trip;if(t.dep===undefined)return null;if(!t.air)return t.dep+(t.d>0?OFF[i]:OFF[t.from??N]-OFF[i]);const m=(t.d>0?BOFF:BUP)[i];return m===undefined?null:t.dep+m};
 const limits=[[0,40],[L("Bogor")+250,80],[L("Tebet")+80,40],[L("Manggarai")+150,90],[L("Jayakarta")+100,40]];
@@ -450,6 +450,7 @@ const DPK=L("Depok"),DEPO=[-18,-24,-30,-36,-42];
 // tata letak peron & jalur per stasiun. pl: [x tengah, lebar, tinggi]; tr: jalur tambahan (x). Jalur utama di 0 (arah JAKK) dan -4,6 (arah BOO)
 const SIDE=[[4,4,1.1],[-8.4,3,.9]],AGAK=[...SIDE,[-2.3,1.2,.5]];
 const LAY={
+ "Gambir":{tr:[-14.2,9.6],pl:[[-9.4,6,1.1],[4.8,6,1.1]],no:[["1·2",-9.4],["3·4",4.8]]}, // 4 jalur layang, sepur lurus 2 & 3, dua peron pulau
  "Bogor":{e:8.4,w:0,no:[["1",25.4],["1·2",17.2],["3·4",4],["5·6",-8.6],["7·8",-21.2],["8",-29]],tr:[-25.2,-17.2,-12.6,0,13,21.4],pl:[[-29,3.6,1.1],[-21.2,4.4,1.1],[-8.6,4.2,1.1],[4,4.6,1.1],[17.2,4.4,1.1],[25.4,4,1.1]],end:true},
  "Cilebut":{pl:AGAK},"Bojonggede":{pl:AGAK},
  "Jakarta Kota":{tr:[8.4,13,21.4,25.8,34.2,38.6,47,51.4,59.8],pl:[[-8.6,4.2,1.1],[4,4.6,1.1],[17.2,4.4,1.1],[30,4.4,1.1],[42.8,4.4,1.1],[55.6,4.4,1.1],[64,4,1.1]],endN:true}, // jalur 11..1 (barat ke timur): Bogor 10-11, Priok 7-8, Senen 3-4
@@ -637,7 +638,8 @@ if(A<END+60)for(let s=A;s<B&&s<=L("Jakarta Kota")+2;s+=4){
   if(!FLY.some(f=>Math.abs(s-f[0])<f[2]))for(const[px,y]of[[3.3,8.9],[-7.6,8.7]])for(const o of[-.45,.45])cube("feed",0x2a2a2a,s,px+o,h+y+.12,.025,.025,4.1);
   if(h>.1&&h<=.6)cube("ker",0x857d73,s,-2.15,(h-.29-.62)/2,12.5,h+.34,4.1); // timbunan kaki tanjakan
   if(h>.6){ // viaduk beton: gelagar, parapet, pilar kepala T
-    const wide=s>MG-380&&s<MG+200,gw=wide?26.6:15.6,gc=wide?-2.2:-2.3;cube("girder",0xaaa79f,s,gc,h-1,gw,1.4,4.1);for(const o of[gc-gw/2,gc+gw/2])if(!(o<0&&s>=MG+540&&s<MG+840&&kiriDek(s)<-10.2))cube("par",0xc9c5bd,s,o,h+.1,.35,1.5,4.1);
+    const wide=s>MG-380&&s<MG+200,G=L("Gambir");let gw=wide?26.6:15.6,gc=wide?-2.2:-2.3;
+    if(s>G-400&&s<G+150){const xs=SEG.filter(g=>g.up&&s>=g.a&&s<=g.e).map(g=>segX(g,s));if(s>G-256&&s<G+4)xs.push(-14.2,9.6);const lo=Math.min(-10.1,...xs.map(x=>x-3.4)),hi=Math.max(5.5,...xs.map(x=>x+3.4));gw=hi-lo;gc=(hi+lo)/2}cube("girder",0xaaa79f,s,gc,h-1,gw,1.4,4.1);for(const o of[gc-gw/2,gc+gw/2])if(!(o<0&&s>=MG+540&&s<MG+840&&kiriDek(s)<-10.2))cube("par",0xc9c5bd,s,o,h+.1,.35,1.5,4.1);
     if(s%28==0&&!(s>MG-910&&s<MG-750)){cube("cap",0xb5b1a8,s,gc,h-2.3,gw-1.6,1.3,3);for(const o of wide?[-12,7.5]:[-6.5,2])if(!onTrack(s,o,1.1))cube("pil",0xbcb8af,s,o,(h-2.9)/2-.5,2.2,Math.max(.5,h-2),2.2)}
   }
 }
@@ -785,7 +787,7 @@ stations.forEach((t,i)=>{
     for(const[x,w,h]of PL){const low=h<.6;
       box(w,h,8.1,low?0xb3ada2:0xc8c3b8,x,h/2,0,g);
       for(const e of[-1,1]){const ex=x+e*w/2,near=[mainX(t.s-d-4,0),mainX(t.s-d-4,OTHER),...(lay(t.n).tr||[])].some(c=>Math.abs(c-ex)<2.6);if(near)box(low?.12:.35,h+.02,8.1,0xf2c200,ex-e*(low?.07:.2),h/2,0,g)}
-      if(!low&&mid){if(d%16==0||x>0)box(.2,3.4,.2,0x6b7280,x+(x>0?.9:-.9),h+1.7,0,g);if(!high&&i!=N)box(w+.5,.18,8.1,big?0x9aa3ad:0xb91c1c,x,h+3.45,0,g);
+      if(!low&&mid&&t.n!=="Gambir"){if(d%16==0||x>0)box(.2,3.4,.2,0x6b7280,x+(x>0?.9:-.9),h+1.7,0,g);if(!high&&i!=N)box(w+.5,.18,8.1,big?0x9aa3ad:0xb91c1c,x,h+3.45,0,g);
         if(i==N){ // atap peron model kupu-kupu, tiang baja di tengah
           if(d%16==0){box(.3,3.5,.3,0x3f4a45,x,h+1.75,0,g);for(const e of[-1,1])box(w/2,.14,.14,0x3f4a45,x+e*w/4,h+3.55,0,g).rotation.z=e*.24}
           for(const e of[-1,1])box(w/2+.1,.1,8.1,0x8b8f8c,x+e*w/4,h+3.75,0,g).rotation.z=e*.24;box(.22,.14,8.1,0x3f4a45,x,h+3.48,0,g)}}}
@@ -806,7 +808,16 @@ stations.forEach((t,i)=>{
   if(t.n==="Duren Kalibata"){tw(40,30,11,52,0xdccfc0);tw(110,30,11,52,0xc9b9a8);tw(180,30,11,52,0xdccfc0)}
   if(t.n==="Universitas Pancasila"||t.n==="Pasar Minggu Baru"){const q=at(t.s-120);for(const x of[4.8,-9]){box(1.6,.9,4,0x5d6670,x,1.45,0,q);for(const z of[-2,2])box(.1,1.2,.1,0x8d949b,x,2.4,z,q);box(1.8,.15,4.4,0x1aa3a8,x,3,0,q)}}
   const g=at(t.s-90);
-  if(high){ // stasiun layang: atap lengkung, lantai loket di bawah
+  if(t.n==="Gambir"){
+    const hijau=0x2f6b4f,les=0xe8e2cc,C=-2.3,pelat=(q,w,x,y,rz)=>{box(w,.22,16.1,hijau,x,y,0,q).rotation.z=rz;box(w,.08,16.15,les,x,y-.16,0,q).rotation.z=rz};
+    for(let d=12;d<=236;d+=16){const q=at(t.s-d);
+      for(const e of[-1,1]){pelat(q,11.7,C+e*10.5,9.8,-e*.18);pelat(q,6.3,C+e*2.8,12.9,-e*.32);box(.18,1.5,16.1,les,C+e*5,11.45,0,q)}
+      box(.5,.3,16.2,0x1f4a37,C,13.95,0,q);for(const x of[-9.4,4.8]){box(.34,9.2,.34,hijau,x,5.7,0,q);box(.6,.25,.6,les,x,10.2,0,q)}}
+    for(const d of[60,124,188]){const q=at(t.s-d),h=cy(t.s-d);for(const x of[-18.2,13.2]){box(2.6,h-1.6,62,0xece7d8,x,-(h-1.6)/2-1.6,0,q);
+      for(let y=2;y<h-2;y+=3)box(2.7,.55,62.1,hijau,x,-h+y,0,q);for(let z=-28;z<=28;z+=8)box(2.75,1.6,3.2,0x2f4f66,x,-h+3.4,z,q)}}
+    for(const[x,r]of[[-19.6,-1],[14.6,1]]){const q=at(t.s-124),n=sign("STASIUN GAMBIR","#1f5c43",16,2);n.position.set(x,-3,0);n.rotation.y=r*Math.PI/2;q.add(n)}
+    for(const d of[18,230]){const q=at(t.s-d),n=sign("STASIUN GAMBIR","#1f5c43",9,1.1);n.position.set(C,9,0);q.add(n)}
+  }else if(high){ // stasiun layang: atap lengkung, lantai loket di bawah
     const col={"Sawah Besar":0xd98a9a,"Mangga Besar":0xe8762a,"Juanda":0x2f8f6a,"Gondangdia":0x3f7fb0,"Cikini":0x4a9a8a,"Jayakarta":0xe58fa6}[t.n]||0x8a5a3a;
     for(let d=20;d<=228;d+=16){const q=at(t.s-d);vault(q,-2.3,6,0,9.4,16.1,.34);for(const x of[-11.5,6.9]){box(.3,6,.3,t.n==="Jayakarta"?0xb3261e:0xdfe3e8,x,3,0,q);box(.2,.5,16.1,col,x,5.9,0,q)}}
     for(const d of[60,124,188]){const q=at(t.s-d),h=cy(t.s-d);for(const x of[-13,8.4]){box(2.6,h,40,t.n==="Jayakarta"?0xe9a9ba:0xe6e0d2,x,h/2-h-.6,0,q);box(2.7,.8,40,col,x,-2.6,0,q);for(let z=-16;z<=16;z+=8)box(2.7,2,3,0x35506a,x,-h+2,z,q)}}
@@ -1537,10 +1548,51 @@ function semuaJalur(){
     taruh(Q,i,false,g=>{box(.1,.9,.1,0x8d949b,1.7,0,0,g);box(.3,.5,.3,0x0c0c0c,1.7,.55,0,g);const m=lamp(0xff2020);m.scale.set(.6,.6,.4);m.position.set(1.7,.65,.17);g.add(m)});
     taruh(Q,Q.length-2,false,g=>papan(g,"G8",2.1))}
 }
+// KA jarak jauh: keberangkatan reguler dari Gambir (GAPEKA 2026, berlaku 1 Des 2026). [jam, nama, nomor, tujuan, stainless]
+const KAJJ=`0520 Brawijaya 54 Malang 0;0535 Papandayan 130 Garut 0;0610 Argo_Semeru 6 Surabaya_Gubeng 1;0620 Muria 26 Semarang_Tawang 0;0630 Parahyangan 132 Bandung 1;0700 Taksaka 32 Yogyakarta 1;0720 Muria 20 Semarang_Tawang 0;0735 Parahyangan 138 Bandung 1;0800 Anggrek 2 Surabaya_Pasarturi 1;0815 Argo_Dwipangga 16 Solo_Balapan 1;0845 Sembrani 56 Surabaya_Pasarturi 0;0855 Pangandaran 128 Sidareja 0;0910 Pandalungan 46 Jember 0;0925 Gunung_Jati 118 Semarang_Tawang 0;0940 Batavia 126 Solo_Balapan 0;1025 Parahyangan 136 Bandung 1;1035 Manahan 60 Solo_Balapan 0;1050 Cakrabuana 122 Cirebon 0;1230 Muria 24 Semarang_Tawang 0;1300 Taksaka 30 Yogyakarta 1;1635 Muria 18 Semarang_Tawang 0;1645 Bima 8 Surabaya_Gubeng 1;1710 Brawijaya 52 Malang 0;1835 Sembrani 58 Surabaya_Pasarturi 0;1855 Parahyangan 134 Bandung 1;1910 Gajayana 50 Malang 1;1930 Cakrabuana 124 Purwokerto 0;1955 Anggrek 4 Surabaya_Pasarturi 1;2010 Muria 28 Semarang_Tawang 0;2030 Argo_Lawu 14 Solo_Balapan 1;2040 Purwojaya 68 Cilacap 0;2100 Pandalungan 42 Jember 0;2200 Taksaka 34 Yogyakarta 1;2225 Gunungjati 120 Cirebon 0;2235 Manahan 62 Solo_Balapan 0;2300 Parahyangan 140 Bandung 1;2315 Muria 22 Semarang_Tawang 0;2325 Argo_Anjasmoro 36 Surabaya_Pasarturi 0`.split(";").map(r=>{const[j,n,no,t,ss]=r.split(" ");return{m:+j.slice(0,2)*60+ +j.slice(2),jam:j.slice(0,2)+":"+j.slice(2),n:n.replace("_"," "),no,t:t.replace("_"," "),ss:+ss}});
+let kj=null,kjSudah={};
+function buildKAJJ(e){
+  const cars=[],roda=(c,z,n)=>{box(2.3,.4,n*1.25,0x26282b,0,.85,z,c);for(let a=0;a<n;a++)for(const x of[-.55,.55]){const w=new THREE.Mesh(wheelG,M(0x50555c));w.position.set(x,.77,z+(a-(n-1)/2)*1.15);c.add(w)}};
+  for(let i=0;i<9;i++){const root=new THREE.Group(),c=new THREE.Group();root.add(c);
+    if(i==0){ // lokomotif CC206: putih, garis jingga
+      box(2.6,.45,16.4,0x26282b,0,1.28,0,c);box(2.5,2.5,11.6,0xeef1f3,0,2.75,0,c);
+      for(const d of[-1,1]){box(2.9,2.55,2.2,0xeef1f3,0,2.78,d*6.9,c);box(2.5,.75,.06,0x17232f,0,3.35,d*8.02,c);for(const x of[-1.47,1.47])box(.05,.7,1.1,0x17232f,x,3.35,d*7.1,c);
+        box(2.94,.55,2.24,0xf26b1d,0,2.05,d*6.9,c);for(const x of[-.8,.8])box(.28,.18,.06,new THREE.MeshBasicMaterial({color:d<0?0xfffbe6:0xff2a2a}),x,2.45,d*8.03,c);box(2.8,.35,.25,0xd8262c,0,1.25,d*8.2,c)}
+      box(2.54,.55,11.6,0xf26b1d,0,2.05,0,c);for(let z=-4.6;z<=4.6;z+=1.15)for(const x of[-1.27,1.27])box(.04,1.2,.75,0xc3c8cd,x,3,z,c);
+      box(2.3,.28,11,0x8d949b,0,4.12,0,c);box(1.9,.7,4.4,0x34383e,0,.82,0,c);roda(c,-5.2,3);roda(c,5.2,3)}
+    else{const badan=e.ss?0xcfd4d9:0xeef1f3;
+      box(2.9,2.7,19.4,badan,0,2.65,0,c);box(2.55,.3,19.3,0x9aa1a8,0,4.13,0,c);box(2.93,.78,15.6,0x17232f,0,2.98,0,c);
+      for(let z=-7.8;z<=7.8;z+=1.95)box(2.95,.8,.16,badan,0,2.98,z,c);
+      if(e.ss)for(const y of[1.55,1.75,1.95,2.15])box(2.92,.04,19.4,0x9aa1a8,0,y,0,c);else{box(2.94,.22,19.42,0x1d3f8f,0,2.2,0,c);box(2.94,.12,19.42,0xf26b1d,0,1.98,0,c)}
+      for(const z of[-8.8,8.8])box(2.95,2.15,.85,0x7d858d,0,2.4,z,c);box(1.7,2.3,.5,0x23262b,0,2.45,9.9,c);box(2.5,.4,19,0x26282b,0,1.15,0,c);box(2,.55,5,0x34383e,0,.85,0,c);roda(c,-6.8,2);roda(c,6.8,2);
+      if(i==1||i==8)for(const r of[-1,1]){const n=sign("KA "+e.n.toUpperCase()+" · "+e.t.toUpperCase(),"#0f2a6b",7,.55);n.position.set(r*1.485,2.2,0);n.rotation.y=r*Math.PI/2;root.add(n)}}
+    panggang(c);scene.add(root);cars.push(root)}
+  return cars}
+function buangKAJJ(){if(kj){kj.cars.forEach(c=>scene.remove(c));kj=null}}
+// lintasan: jalur 1 Gambir → jalur layang → turun di sisi barat → lantai bawah Manggarai (arah Jatinegara)
+function kjPos(m){const G=L("Gambir"),M0=L("Manggarai");let x=OTHER,y=cy(m);
+  if(m<M0+840){y=naik(Math.max(m,M0+200));x=m>M0+760?-13.8+(OTHER+13.8)*smooth((m-M0-760)/80):-45+31.2*smooth((m-M0-200)/440)}
+  else if(m>G-400&&m<G+150)x=OTHER+(-14.2-OTHER)*(m<G-270?smooth((m-G+400)/130):m>G+20?1-smooth((m-G-20)/130):1);
+  return[cx(m)+x,y]}
+const kjMenit=()=>(st.hour*60+st.t/60)%1440;
+function stepKJ(dt){
+  const G=L("Gambir"),M0=L("Manggarai"),now=kjMenit();
+  if(!kj){const e=KAJJ.find(e=>!kjSudah[e.m]&&(e.m-now+1440)%1440<=20);
+    if(e)kj={cars:buildKAJJ(e),e,dir:-1,s:G-214,v:0,go:false,on:true,len:9*20.1,air:false,info:false};return}
+  const a=kj,e=a.e;
+  if(!a.info&&Math.abs(st.s-G)<700){a.info=true;say("🚆 KA "+e.n+" ("+e.no+") tujuan "+e.t+", berangkat Gambir "+e.jam,6)}
+  if(!a.go){const lewat=(now-e.m+1440)%1440<720;
+    if(lewat&&trains(-1).every(b=>b.s<G-1200||b.s>G+400)){a.go=true;kjSudah[e.m]=1}return}
+  let dist=1e9;if(a.s>M0+800){for(const q of SM.sig[-1])if((q.s-a.s)*-1>0){if(q.asp==="r")dist=(a.s-q.s)-12;break}
+    for(const b of trains(-1))if(b.s<a.s&&b!==a)dist=Math.min(dist,a.s-b.s-b.len-40)}
+  dist=Math.max(0,dist);a.v=Math.max(0,Math.min(a.v+.4*dt,limitAt(a.s)/3.6,Math.sqrt(dist)));a.s-=Math.min(a.v*dt,dist);
+  if(a.s<M0-280)buangKAJJ()}
+function drawKJ(){if(!kj)return;let m=kj.s;kj.cars.forEach((c,i)=>{if(i)m+=20.1*rapat(m);pose(c,m,kjPos,true);c.visible=m>M0_KJ()&&Math.abs(m-st.s)<farView})}
+const M0_KJ=()=>L("Manggarai")-200;
 // kereta AI: patuh sinyal, jaga jarak, berhenti di stasiun
 const OCC=a=>!(a.air&&a.dir>0&&a.s>L("Tebet")+100)&&!(a.air&&a.dir<0&&a.s>L("Tebet")+900);
 const player=()=>({s:st.s,dir:D,air:!!(st.trip&&st.trip.air),len:MYN*20.1,on:true});
-function trains(d){return[player(),...ai].filter(a=>a.on&&a.dir===d&&OCC(a))}
+function trains(d){return[player(),...ai,...(kj&&kj.go&&kj.s>L("Manggarai")+800?[kj]:[])].filter(a=>a.on&&a.dir===d&&OCC(a))}
 function clearAt(a,s){return trains(a.dir).every(b=>b===a||(b.s-s)*a.dir<-500||(b.s-s)*a.dir>b.len+700)}
 function spawn(a,s){a.s=s;a.v=0;a.wait=0;a.on=true;a.hati=false;const last=a.dir>0?lastSt(a.air):0;let i=a.dir>0?0:lastSt(a.air);
   while(i!==last&&(!isStop(i,a.air)||(stopS(i,a.dir,a.n,a.air)-s)*a.dir<2))i+=a.dir;a.i=i}
@@ -1575,7 +1627,7 @@ function stepTrain(a,dt){
   if(OCC(a))for(const q of SM.sig[d])if((prev-q.s)*d<0&&(a.s-q.s)*d>=0)a.hati=q.asp==="y";
   if((stopS(a.i,d,a.n,a.air)-a.s)*d<1.5&&stop<2){a.v=0;a.wait=25}}
 function stepSem(dt,prev){if(!SM)return;
-  aspects();for(const a of ai)stepTrain(a,dt);aspects();
+  aspects();for(const a of ai)stepTrain(a,dt);stepKJ(dt);aspects();
   for(const q of SM.sig[D])if(!q.done&&(prev-q.s)*D<0&&(st.s-q.s)*D>=0){q.done=true;
     if(st.trip.air&&q.s>L("Tebet")+100)continue;
     if(q.asp0==="r"){add(-300,"Melanggar semboyan 7 (sinyal merah)!");st.notch=-9;st.emg=true;st.hati=true;st.hatiT=st.t}
@@ -1640,7 +1692,7 @@ function begin(){
   MYAIR=!!trip.air;MYN=trip.air?6:[10,10,12,12][k];
   let from=+$("from").value;if(D>0&&from>=lastSt(trip.air))from=0;if(D<0&&from==0)from=trip.from??lastSt(trip.air);if(from>lastSt(trip.air))from=lastSt(trip.air);
   terapkan();
-  if(mine)mine.forEach(c=>scene.remove(c));[...lowT,...parked].forEach(a=>a.cars.forEach(c=>scene.remove(c)));ai.forEach(a=>a.cars.forEach(c=>scene.remove(c)));
+  buangKAJJ();kjSudah={};if(mine)mine.forEach(c=>scene.remove(c));[...lowT,...parked].forEach(a=>a.cars.forEach(c=>scene.remove(c)));ai.forEach(a=>a.cars.forEach(c=>scene.remove(c)));
   mine=buildTrain(k,trip.air?6:[10,10,12,12][k]);interiors(k);
   DEST="JAKARTA KOTA";lowT=[[0,-19,.011,0],[1,-28,.009,.7],[3,-58,.012,1.2],[2,-67,.008,.4]].map(([t,x,v,o])=>({cars:buildTrain(t,6),x,v,o}));
   parked=[[2,24,-480],[0,36,-480],[1,48,-480],[3,-84,-60],[2,-100,-60],[0,-76,-420],[1,-92,-400],[3,-108,-430],[2,-55,-800]].map(([t,x,d])=>({cars:buildTrain(t,5),x,d}));
@@ -1736,7 +1788,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=24;
+const VERSI=25;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
@@ -1825,7 +1877,7 @@ function draw(){
   const lo=Math.floor((s-(D>0?450:farView))/CH),hi=Math.floor((s+(D>0?farView:450))/CH);
   for(let n=lo;n<=hi;n++)if(!lazy[n]){const g=new THREE.Group();gen(n);flush(g);scene.add(g);lazy[n]=g}
   for(const k in lazy)if(+k<lo-1||+k>hi+1){lazy[k].children.forEach(m=>{m.dispose&&m.dispose();m.geometry.dispose()});scene.remove(lazy[k]);delete lazy[k]}
-  if(mine){place(mine,s,X0,D,st.trip.air);ai.forEach(a=>{if(a.on)place(a.cars,a.s,0,a.dir,a.air)});stepLow()}
+  if(mine){place(mine,s,X0,D,st.trip.air);ai.forEach(a=>{if(a.on)place(a.cars,a.s,0,a.dir,a.air)});drawKJ();stepLow()}
   gates.forEach(g=>{const d=(g.s-s)*D,to=(d<230&&d>-190)||ai.some(a=>a.on&&(g.s-a.s)*a.dir<230&&(g.s-a.s)*a.dir>-230)?0:g.side*1.4;g.piv.rotation.x+=(to-g.piv.rotation.x)*.06});
   drawSem();
   const inCab=st.cam==1,inPax=st.cam==2;
