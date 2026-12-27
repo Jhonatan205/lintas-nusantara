@@ -91,6 +91,29 @@ button:active{transform:scale(.95);background:#2563eb}
 #spd #lamps{grid-column:1/-1;margin-top:0}
 @media(orientation:landscape) and (max-height:560px){#spd{right:calc(108px + env(safe-area-inset-right))}#spd #gauge{width:92px;height:92px}#mast i{width:16px;height:16px}#mSig{width:116px}.tx b{font-size:18px}}
 @media(orientation:portrait){#spd{left:8px;right:120px;bottom:calc(214px + env(safe-area-inset-bottom));padding:6px;gap:4px;justify-content:center}#spd #gauge{width:80px;height:80px}#mSig{width:auto;gap:5px}#mast{padding:4px;gap:3px}#mast i{width:13px;height:13px}.tx b{font-size:15px}.tx span,.tx small{font-size:8px}#mLim{width:48px}#ring{width:38px;height:38px;border-width:5px;font:900 13px/28px system-ui}}
+/* meja masinis: kiri tombol, tengah instrumen, kanan tuas */
+#desk{position:fixed;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,rgba(4,8,15,.85));pointer-events:none}
+#cover{z-index:6}
+#right{width:150px}
+#levers{display:flex;gap:8px}
+.tuas{flex:1;touch-action:none;cursor:pointer;background:linear-gradient(#1a2331,#0a0f18);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:5px 4px 6px;text-align:center;box-shadow:0 8px 22px #0008}
+.tuas small{font:800 9px system-ui;letter-spacing:.14em;color:#9fb0c6}
+.rel{position:relative;height:200px;margin-top:3px}
+.rel:before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:8px;margin-left:-4px;border-radius:4px;background:#02040a;box-shadow:inset 0 1px 3px #000,0 0 0 1px #ffffff1c}
+.rel em{position:absolute;left:7px;width:9px;height:2px;margin-top:-1px;background:#5b6b82}
+.isi{position:absolute;left:50%;width:8px;margin-left:-4px;border-radius:4px}
+#tl .isi{background:#22c55e}#bl .isi{background:#f59e0b}
+.knob{position:absolute;left:3px;right:3px;height:34px;margin-top:-17px;border-radius:9px;font:900 15px/34px system-ui;color:#0b111b;background:linear-gradient(#fff,#b9c2cf 45%,#6f7988 55%,#c3cbd6);box-shadow:0 5px 10px #000c}
+#tl .knob{border-bottom:3px solid #16a34a}#bl .knob{border-bottom:3px solid #d97706}
+@media(orientation:landscape) and (max-height:560px){
+#right{width:138px}#lever{height:auto}.rel{height:150px}
+#spd{right:auto;left:calc(50% + 10px);transform:translateX(-50%)}#desk{height:120px}
+#left{width:150px}#left button{width:71px}}
+@media(orientation:portrait){#right{width:130px}.rel{height:150px}#spd{right:146px}}
+#left,#right,#spd{z-index:1}
+/* di kabin: panel pindah ke pojok kanan atas, meja kabin kelihatan */
+body.kabin #spd{top:8px;bottom:auto;left:auto;right:max(8px,env(safe-area-inset-right));transform:scale(.82);transform-origin:top right}
+body.kabin #desk{display:none}
 </style>
 </head>
 <body>
@@ -103,7 +126,8 @@ button:active{transform:scale(.95);background:#2563eb}
 <div id="strip"></div>
 <div class="p" id="msg"></div>
 <div id="left"><button id="horn">📯 S.35</button><button id="door">🚪 Pintu</button><button id="pan">⚡ Panto</button><button id="cam">🎥 Luar</button></div>
-<div id="right"><div id="lever"><div id="knob">N</div></div><button id="emg" style="background:#b91c1c">Darurat</button></div>
+<div id="desk"></div>
+<div id="right"><div id="levers"><div class="tuas" id="tl"><small>TRAKSI</small><div class="rel"><div class="isi"></div><div class="knob">0</div></div></div><div class="tuas" id="bl"><small>REM</small><div class="rel"><div class="isi"></div><div class="knob">0</div></div></div></div><button id="emg" style="background:#b91c1c">Darurat</button></div>
 <div id="putar" class="aktif">📱↻<p data-t="putar"></p><button type="button" data-t="tetap" onclick="this.parentNode.classList.remove('aktif')"></button></div>
 <div id="cover"><div>
   <span class="badge" data-t="badge"></span><h1>Lintas Nusantara</h1><div class="sub">Bogor ⇄ Jakarta Kota · 24 <span data-t="stations"></span></div>
@@ -198,7 +222,7 @@ const boxG=new THREE.BoxGeometry(1,1,1);
 for(const[c,sh,sp]of[[0xc9ced6,90,0x999999],[0xb4bac2,70,0x777777],[0xc9ced4,60,0x666666],[0xd4d8dd,60,0x666666],[0xd9dde2,50,0x555555],[0x18263a,140,0x8899bb],[0x2f4f66,120,0x7788aa],[0x35506a,120,0x7788aa],[0x45607a,120,0x7788aa]])
   mats[c]=new THREE.MeshPhongMaterial({color:c,shininess:sh,specular:sp});
 function box(w,h,d,c,x,y,z,par){const m=new THREE.Mesh(boxG,typeof c==="number"?M(c):c);m.castShadow=h>.25&&w*d<900;m.receiveShadow=true;m.scale.set(w,h,d);m.position.set(x,y,z);(par||scene).add(m);return m}
-function tex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+function tex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 
 // potongan peta: hanya yang dekat yang digambar
 const CH=300,chunks={};
@@ -660,10 +684,13 @@ tower(230,-END-260,30,170,3);
 const clouds=new THREE.Group();scene.add(clouds);
 const cloudM=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x777f88,fog:false}),puff=new THREE.IcosahedronGeometry(1,2);
 for(let c=0;c<7;c++){const X=(c-3)*300+q1()*90,Y=190+q1()*90,Z=-1000-q1()*500;for(let i=0;i<12;i++){const m=new THREE.Mesh(puff,cloudM),r=20+q1()*34;m.position.set(X+(i-6)*17+q1()*14,Y+r*.45+q1()*12,Z+q1()*30);m.scale.set(r,r*.65,r*.7);clouds.add(m)}}
-function sign(text,bg,w,h,fg){
-  const t=tex(512,Math.round(512*h/w),(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg||"#fff";g.textAlign="center";g.textBaseline="middle";
-    let f=Math.round(H*.6);do{g.font="bold "+f--+"px sans-serif"}while(g.measureText(text).width>W-30);g.fillText(text,W/2,H/2)});
-  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));
+var signM,signG;
+function sign(text,bg,w,h,fg){   // papan yang sama dipakai bersama; resolusi mengikuti ukuran aslinya
+  signM=signM||{};signG=signG||{};
+  const px=Math.max(128,Math.min(512,Math.round(w*80))),key=[text,bg,w,h,fg].join("|");
+  if(!signM[key])signM[key]=new THREE.MeshBasicMaterial({map:tex(px,Math.round(px*h/w),(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg||"#fff";g.textAlign="center";g.textBaseline="middle";
+    let f=Math.round(H*.6);do{g.font="bold "+f--+"px sans-serif"}while(f>5&&g.measureText(text).width>W*.92);g.fillText(text,W/2,H/2)})});
+  return new THREE.Mesh(signG[w+"x"+h]||(signG[w+"x"+h]=new THREE.PlaneGeometry(w,h)),signM[key]);
 }
 const roofT=tex(64,64,g=>{g.fillStyle="#dfe4e8";g.fillRect(0,0,64,64);g.fillStyle="#aab3bb";for(let x=0;x<64;x+=8)g.fillRect(0,x,64,3)});
 roofT.wrapS=roofT.wrapT=THREE.RepeatWrapping;roofT.repeat.set(2,6);
@@ -892,7 +919,7 @@ function poly(g,c,p){g.fillStyle=c;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0
 function rrect(g,x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.fill()}
 const RED="#d3202c",DRED="#a3141f";
 // sisi: dir=1 ujung depan di kanan tekstur, dir=-1 di kiri; lead = gerbong ujung
-function sideTex(train,dir,lead){const k=[1,2,0,3,4][train];return tex(2048,320,(g)=>{g.scale(2,2);const W=1024,H=160;
+function sideTex(train,dir,lead){const k=[1,2,0,3,4][train];const sk=CFG.gfx==="high"||CFG.gfx==="ultra"?2:1;return tex(1024*sk,160*sk,(g)=>{g.scale(sk,sk);const W=1024,H=160;
   if(k==4){g.fillStyle="#e9ecef";g.fillRect(0,0,W,H);g.fillStyle="#18263a";g.fillRect(0,36,W,56);g.fillStyle="#f26b1d";g.fillRect(0,104,W,12);g.fillStyle="#1d3f8f";g.fillRect(0,120,W,8);
     for(const x of[260,760]){g.fillStyle="#c3c9cf";g.fillRect(x-36,28,72,126);g.fillStyle="#152131";g.fillRect(x-25,40,50,50)}return}
   const body=["#d9dde1","#c6cacd","#dadcdc","#c4c8cc"][k];g.fillStyle=body;g.fillRect(0,0,W,H);
@@ -1006,8 +1033,9 @@ function bodiKRL(rakeF,rakeB){
   g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
 const tabungG=new THREE.CylinderGeometry(1,1,1,14);tabungG.rotateX(Math.PI/2);
 function tabung(r,len,col,x,y,z,par){const m=new THREE.Mesh(tabungG,M(col));m.scale.set(r,r,len);m.position.set(x,y,z);m.castShadow=true;par.add(m);return m}
+const trainM={},sisiM={};
 function buildTrain(k,n){
-  const mk=(d,l)=>new THREE.MeshLambertMaterial({map:sideTex(k,d,l)}),mid=[mk(1,false),mk(-1,false)],front=[mk(1,true),mk(-1,true)],tail=[mk(-1,true),mk(1,true)],roof=M(0xaeb4ba),face=new THREE.MeshLambertMaterial({map:faceTex(k)}),end=M(0x70767d);
+  const M_=trainM[k+DEST+CFG.gfx]||(trainM[k+DEST+CFG.gfx]=(()=>{const mk=(d,l)=>new THREE.MeshLambertMaterial({map:sideTex(k,d,l)}),S=sisiM[k+CFG.gfx]||(sisiM[k+CFG.gfx]=[mk(1,false),mk(-1,false),mk(1,true),mk(-1,true)]),mid=[S[0],S[1]],front=[S[2],S[3]],tail=[S[3],S[2]],face=new THREE.MeshLambertMaterial({map:faceTex(k)});return{mid,front,tail,face}})()),{mid,front,tail,face}=M_,roof=M(0xaeb4ba),end=M(0x70767d);
   const cars=[];
   for(let i=0;i<n;i++){const root=new THREE.Group(),c=new THREE.Group(),first=i==0,last=i==n-1;root.add(c);root.userData={ext:c,doors:[]};
     const rk=[.34,.05,.12,.3,.45][[1,2,0,3,4][k]],body=new THREE.Mesh(bodiKRL(first?rk:0,last?rk:0),[...(first?front:last?tail:mid),roof,end,last?face:end,first?face:end]);body.castShadow=body.receiveShadow=true;const sx=(k==0||k==3?3:2.9)/2.95;body.scale.x=sx; // lebar asli: CLI 3 m, JR/TM 2,9 m
@@ -1308,6 +1336,7 @@ function interiors(k){
   cabG=new THREE.Group();const g=cabG;
   dashT=new THREE.CanvasTexture($("gauge"));
   [cab205,cab6000,cab125,cab225,cab125][k](g);   // 4 = KA Bandara
+  g.children.forEach(c=>{if(c.isGroup)c.userData.dyn=true});panggang(g);
   mine[0].add(g);
   // kereta penumpang: bangku memanjang
   paxG=new THREE.Group();const q=paxG;leaves=[];
@@ -1695,7 +1724,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=21;
+const VERSI=22;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
@@ -1730,11 +1759,18 @@ addEventListener("keydown",e=>{if(!st.run)return;const k=e.key.toLowerCase();
   if(k==="w"||k==="arrowup")notch(1);if(k==="s"||k==="arrowdown")notch(-1);if(k==="h")horn();if(k==="e")doors();if(k==="c")cam();if(k==="p")panto()});
 // tuas master: EB, B8..B1, N, P1..P5 (atas = rem)
 const NOTCHES=[-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5],nName=n=>n==-9?"EB":n<0?"B"+(-n):n>0?"P"+n:"N",nPos=n=>6+(n+9)/14*88;
-for(const n of[-9,-8,-4,0,5]){const e=document.createElement("em");e.textContent=nName(n);e.style.top=nPos(n)+"%";$("lever").appendChild(e)}
 function setNotch(n){if(!st.run||st.door>0)return;n=Math.max(-9,Math.min(5,n));if(n!==st.notch)tone(1400,.04,0,"square",.015);st.notch=n;st.emg=n==-9}
-function drag(e){const r=$("lever").getBoundingClientRect();setNotch(Math.round(((e.clientY-r.top)/r.height*100-6)/88*14)-9)}
-$("lever").addEventListener("pointerdown",e=>{e.preventDefault();$("lever").setPointerCapture(e.pointerId);drag(e)});
-$("lever").addEventListener("pointermove",e=>{if($("lever").hasPointerCapture(e.pointerId))drag(e)});
+// tuas traksi (ke atas = tambah tenaga) dan tuas rem (ke bawah = tambah rem), gaya Trainz
+function tuas(id,max,keAtas,pakai){const el=$(id),rel=el.querySelector(".rel");
+  const geser=e=>{const r=rel.getBoundingClientRect();let f=(e.clientY-r.top-17)/(r.height-34);f=Math.max(0,Math.min(1,f));pakai(Math.round((keAtas?1-f:f)*max))};
+  el.addEventListener("pointerdown",e=>{e.preventDefault();el.setPointerCapture(e.pointerId);geser(e)});
+  el.addEventListener("pointermove",e=>{if(el.hasPointerCapture(e.pointerId))geser(e)});
+  for(let i=0;i<=max;i++){const t=document.createElement("em");t.style.top="calc(17px + (100% - 34px) * "+(keAtas?1-i/max:i/max)+")";rel.insertBefore(t,rel.firstChild)}}
+tuas("tl",5,true,v=>setNotch(v>0?v:Math.min(0,st.notch)));
+tuas("bl",9,false,v=>setNotch(v>0?-v:Math.max(0,st.notch)));
+function gambarTuas(){for(const[id,v,max,atas,nama]of[["tl",Math.max(0,st.notch),5,true,v=>v?"P"+v:"0"],["bl",Math.max(0,-st.notch),9,false,v=>v==9?"EB":v?"B"+v:"0"]]){
+  const rel=$(id).querySelector(".rel"),f=v/max,pos="calc(17px + (100% - 34px) * "+(atas?1-f:f)+")",k=rel.querySelector(".knob"),i=rel.querySelector(".isi");
+  k.style.top=pos;k.textContent=nama(v);i.style.height="calc((100% - 34px) * "+f+")";i.style[atas?"bottom":"top"]="17px"}}
 const gx=$("gauge").getContext("2d");
 function gauge(v,lim){const g=gx,A=k=>Math.PI*(.75+1.5*k/120),arc=(a,b,w,c,r)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(112,112,r||96,a,b);g.stroke()};g.clearRect(0,0,224,224);
   const bg=g.createRadialGradient(112,90,10,112,112,112);bg.addColorStop(0,"#1b2740");bg.addColorStop(1,"#070b14");g.fillStyle=bg;g.beginPath();g.arc(112,112,110,0,7);g.fill();
@@ -1816,7 +1852,7 @@ function hud(){
   const list=[];for(let n=i;n>=0&&n<=lastSt(st.trip&&st.trip.air)&&list.length<4;n=nextStop(n,D,st.trip&&st.trip.air))list.push(n==i?"<b>● "+stations[n].n+"</b>":"○ "+stations[n].n);$("strip").innerHTML=list.join("<br>");
   panelSinyal(s,lim,nl);
   $("info").innerHTML="<b>"+T.n+"</b><br>"+(d>=0?"Jarak "+d+" m":"Lewat "+(-d)+" m")+" · Arah "+(D>0?"JAKK":"BOO")+"<br>Berhenti di SF"+MYN+" · Skor "+st.score+"<br>"+String(Math.floor((st.hour+(st.t||0)/3600)%24)).padStart(2,"0")+":"+String(Math.floor((st.hour*60+(st.t||0)/60)%60)).padStart(2,"0")+" WIB"+(due!==null?" · jadwal "+hm(due):"")+(x?"<br>⚠️ Perlintasan "+Math.round((x-s)*D)+" m":"");
-  $("knob").textContent=nName(st.notch);$("knob").style.top=nPos(st.notch)+"%";
+  gambarTuas();document.body.classList.toggle("kabin",st.cam==1);$("fps").value&&($("info").innerHTML+=" · "+Math.round(1/rata)+" fps");
 }
 setTime(12);terapkan();bahasa();
 gates.forEach(g=>g.piv.userData.dyn=true);crowd.forEach(p=>p.forEach(q=>{panggang(q);q.userData.dyn=true}));
