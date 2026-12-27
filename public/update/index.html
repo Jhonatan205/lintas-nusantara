@@ -65,7 +65,7 @@ button:active{transform:scale(.95);background:#2563eb}
 #strip{display:none!important}#bDenah{top:8px!important;left:50%!important;transform:translateX(-50%)}#msg{top:52px;font-size:12px}
 #left{width:176px;flex-direction:row;flex-wrap:wrap;left:max(8px,env(safe-area-inset-left))}#left button{width:84px;padding:10px 4px;font-size:12px}
 #right{width:92px;right:max(8px,env(safe-area-inset-right))}#lever{height:128px}#emg{padding:9px 4px}
-#cover>div{max-width:640px;margin:10px auto;padding:14px 20px}#cover h1{font-size:26px}
+#cover>div{max-width:640px;margin:auto;padding:14px 20px}#cover h1{font-size:26px}
 #pHome:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#pHome #res,#pHome .main{grid-column:1/-1}
 #pPlay:not([hidden]),#pSet:not([hidden]){display:block;column-count:2;column-gap:14px}
 #pPlay label,#pSet label{margin-top:6px}#pPlay button,#pSet>button,#pSet .sub{column-span:all}}
@@ -114,6 +114,10 @@ button:active{transform:scale(.95);background:#2563eb}
 /* di kabin: panel pindah ke pojok kanan atas, meja kabin kelihatan */
 body.kabin #spd{top:8px;bottom:auto;left:auto;right:max(8px,env(safe-area-inset-right));transform:scale(.82);transform-origin:top right}
 body.kabin #desk{display:none}
+#cover{display:flex;flex-direction:column}
+#cover>div{flex:none;width:calc(100% - 24px);box-sizing:border-box;margin:auto}
+#cover div div{max-width:none}#cover .sub{margin:0 auto 14px}
+body:has(>#cover:not([style*="none"]))>:not(#cover,canvas,script){visibility:hidden!important}
 </style>
 </head>
 <body>
@@ -187,7 +191,7 @@ const stopS=(i,d,n=MYN,air=MYAIR)=>plat(i,air)[0]+d*n*10.05;
 const isStop=(i,air)=>!air||i==0||i==5||i==16;
 const nextStop=(i,d,air)=>{do i+=d;while(i>=0&&i<=lastSt(air)&&!isStop(i,air));return i};
 const schedAt=i=>{const t=st.trip;if(t.dep===undefined)return null;if(!t.air)return t.dep+(t.d>0?OFF[i]:OFF[t.from??N]-OFF[i]);const m=(t.d>0?BOFF:BUP)[i];return m===undefined?null:t.dep+m};
-const limits=[[0,40],[L("Bogor")+250,80],[L("Cilebut")+120,90],[L("Citayam")+100,70],[L("Depok"),60],[L("Depok Baru")+80,70],[L("Universitas Indonesia")+100,90],[L("Tanjung Barat")+100,70],[L("Duren Kalibata")+100,60],[L("Tebet")+80,40],[L("Manggarai")+150,70],[L("Jayakarta")+100,40]];
+const limits=[[0,40],[L("Bogor")+250,80],[L("Tebet")+80,40],[L("Manggarai")+150,90],[L("Jayakarta")+100,40]];
 const crossings=[["Cilebut",.55],["Bojonggede",.5],["Citayam",.45],["Lenteng Agung",.5],["Pasar Minggu",.5],["Tebet",-.4]].map(([n,f])=>{const i=stations.findIndex(t=>t.n===n),a=stations[i].s,b=stations[i+(f>0?1:-1)].s;return a+(b-a)*Math.abs(f)});
 crossings.push(L("Bogor")+450,L("Bogor")+2600);   // JL. MA Salmun, Kebon Pedes (jarak perkiraan)
 const SIG=L("Manggarai")-420;
@@ -910,11 +914,11 @@ let sigR,sigY,sigG;
 
 // ===== sarana =====
 const TR=[
- {n:"JR 205",body:"#c9ced4",s1:"#d6202a",s2:"#f5c400",acc:1,brk:1},
- {n:"Tokyo Metro 6000",body:"#cdd1d4",s1:"#d6202a",s2:"#f5c400",acc:.95,brk:.95},
- {n:"CLI-125",body:"#d4d8dd",s1:"#cf1f2e",s2:"#5b636d",acc:1.12,brk:1.08},
- {n:"CLI-225",body:"#dde2e7",s1:"#d51f30",s2:"#2b2f36",acc:1.14,brk:1.1},
- {n:"KA Bandara",acc:1.05,brk:1.05}];
+ {n:"JR 205",body:"#c9ced4",s1:"#d6202a",s2:"#f5c400",acc:2.5,brk:3.5,eb:4},
+ {n:"Tokyo Metro 6000",body:"#cdd1d4",s1:"#d6202a",s2:"#f5c400",acc:3.3,brk:3.7,eb:4.7},
+ {n:"CLI-125",body:"#d4d8dd",s1:"#cf1f2e",s2:"#5b636d",acc:3,brk:3.6,eb:4.5},
+ {n:"CLI-225",body:"#dde2e7",s1:"#d51f30",s2:"#2b2f36",acc:2.3,brk:3.6,eb:4.5},
+ {n:"KA Bandara",acc:2.5,brk:3.6,eb:4.5}];
 function poly(g,c,p){g.fillStyle=c;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.fill()}
 function rrect(g,x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.fill()}
 const RED="#d3202c",DRED="#a3141f";
@@ -1661,7 +1665,7 @@ function depart(){st.next=nextStop(st.next,D,st.trip.air);if(st.next<0||st.next>
 function finish(){st.run=false;
   let best=0;try{best=+localStorage.getItem("krl_best")||0;if(st.score>best)localStorage.setItem("krl_best",st.score)}catch(e){}
   $("res").innerHTML="<h2>Tiba di "+(D>0?stations[lastSt(st.trip.air)].n:"Bogor")+"</h2>Skor <b>"+st.score+"</b> · terbaik "+Math.max(best,st.score)+" · "+Math.floor(st.t/60)+" menit";
-  $("res").innerHTML=tr($("res").innerHTML);halaman("pHome");$("cover").style.display="block"}
+  $("res").innerHTML=tr($("res").innerHTML);halaman("pHome");$("cover").style.display="flex"}
 function notch(n){setNotch(st.notch+n)}
 function camView(){resetView();$("cam").textContent="🎥 "+tr(CAMS[st.cam])}
 const cam=()=>{if(st.run){st.cam=(st.cam+1)%4;camView()}};
@@ -1736,7 +1740,7 @@ if(window.AndroidUpdate){AndroidUpdate.ready();$("upd").hidden=false;try{$("updU
   if(!$("updUrl").value)$("updUrl").value="https://jtc-trainsim.pages.dev/update";
   $("updCek").onclick=cekUpdate;$("updPakai").onclick=()=>AndroidUpdate.apply();if($("updUrl").value)cekUpdate()}
 function halaman(id){document.querySelectorAll("section").forEach(e=>e.hidden=e.id!==id);$("cover").scrollTop=0}
-function tombolKembali(){const c=$("cover");if(st.run){st.run=false;halaman("pHome");c.style.display="block";return true}if($("pHome").hidden){halaman("pHome");return true}return false}
+function tombolKembali(){const c=$("cover");if(st.run){st.run=false;halaman("pHome");c.style.display="flex";return true}if($("pHome").hidden){halaman("pHome");return true}return false}
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>halaman(b.dataset.go)));
 for(const k of["lang","gfx","shadow","fps","vol","voice"]){$(k).value=CFG[k];$(k).addEventListener("input",()=>{CFG[k]=$(k).value;try{localStorage.setItem("ln_cfg",JSON.stringify(CFG))}catch(e){}if(k==="lang")bahasa();terapkan()})}
 $("start").onclick=()=>{try{const d=document.documentElement;if(!window.AndroidTTS&&d.requestFullscreen)d.requestFullscreen().then(()=>screen.orientation.lock("landscape")).catch(()=>{})}catch(e){}begin()};
@@ -1783,7 +1787,8 @@ function gauge(v,lim){const g=gx,A=k=>Math.PI*(.75+1.5*k/120),arc=(a,b,w,c,r)=>{
 const limitAt=s=>limits.reduce((a,l)=>s>=l[0]?l[1]:a,40);
 function step(dt){
   st.t+=dt;const t=TR[st.k];
-  let a=st.emg?-1.7:st.notch>0?st.notch*.2*t.acc*Math.max(.15,1-st.v/34):st.notch*.14*t.brk;
+  // tarikan penuh tetap sampai 40 km/jam, lalu turun (daya konstan)
+  let a=st.emg?-t.eb/3.6:st.notch>0?st.notch/5*t.acc/3.6*Math.min(1,11/st.v):st.notch/8*t.brk/3.6;
   if(st.panto===false&&a>0)a=0;
   if(st.v>0)a-=.012+st.v*st.v*.00006;
   st.v=Math.max(0,st.v+a*dt);
