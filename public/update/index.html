@@ -1291,7 +1291,7 @@ function interiors(k){
   // kabin masinis (depan = -z)
   cabG=new THREE.Group();const g=cabG;
   dashT=new THREE.CanvasTexture($("gauge"));
-  [cab205,cab6000,cab125,cab225][k](g);
+  [cab205,cab6000,cab125,cab225,cab125][k](g);   // 4 = KA Bandara
   mine[0].add(g);
   // kereta penumpang: bangku memanjang
   paxG=new THREE.Group();const q=paxG;leaves=[];
@@ -1679,7 +1679,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=18;
+const VERSI=19;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
@@ -1760,7 +1760,7 @@ function draw(){
     const open=st.door>.5?1:0;st.open=(st.open||0)+(open-(st.open||0))*.08;leaves.forEach(l=>{l.d.position.z=l.w.position.z=l.z+l.e*.62*st.open});
     cabG.userData.lever.rotation.x=-(st.notch+2)*.08;if(inCab&&cabG.userData.upd)cabG.userData.upd()}
   if((inCab||inPax)&&mine){const car=mine[inCab?0:2];car.updateMatrixWorld();
-    const eye=inCab?new THREE.Vector3([-.3,-.42,0,-.3][st.k],3.08,st.k==2?-7.6:-7.65):new THREE.Vector3(0,2.85,6);
+    const eye=inCab?new THREE.Vector3([-.3,-.42,0,-.3,0][st.k],3.08,st.k==2||st.k==4?-7.6:-7.65):new THREE.Vector3(0,2.85,6);
     const d=new THREE.Vector3(-Math.sin(view.yaw)*Math.cos(view.pitch),-Math.sin(view.pitch)-(inCab?.2:0),-Math.cos(view.yaw)*Math.cos(view.pitch));
     const laju=Math.min(1,st.v/18),jt=x=>{const m=((x%25)+25)%25;return m<1.2?Math.sin(m/1.2*Math.PI):0};
     eye.y+=laju*(Math.sin(st.s*2.3)*.004+Math.sin(st.s*.9)*.005+(jt(st.s)+jt(st.s-2.1))*.011);eye.x+=laju*Math.sin(st.s*.31)*.014;
