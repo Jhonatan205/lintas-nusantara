@@ -1679,14 +1679,14 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=19;
+const VERSI=20;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
 window.pembaruan=(k)=>{$("updStat").textContent="· "+PESAN[k][LG[CFG.lang]||0];if(k==="siap")$("updPakai").hidden=false};
 function cekUpdate(){const u=$("updUrl").value.trim().replace(/\/(index\.html|version\.json)?$/,"");try{localStorage.setItem("ln_upd",u)}catch(e){}
   if(!/^https:\/\//.test(u))return pembaruan("gagal");pembaruan("cek");AndroidUpdate.check(u,VERSI)}
-$("ver").textContent=VERSI;
+$("ver").textContent="0.1."+(VERSI-15);
 if(window.AndroidUpdate){AndroidUpdate.ready();$("upd").hidden=false;try{$("updUrl").value=localStorage.getItem("ln_upd")||""}catch(e){}
   if(!$("updUrl").value)$("updUrl").value="https://jtc-trainsim.pages.dev/update";
   $("updCek").onclick=cekUpdate;$("updPakai").onclick=()=>AndroidUpdate.apply();if($("updUrl").value)cekUpdate()}
