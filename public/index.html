@@ -50,7 +50,7 @@ header a{text-decoration:none}
 @media(max-width:640px){.hero{min-height:0;padding-top:400px;background-size:auto 400px;background-position:78% top;background-repeat:no-repeat;background-color:#fff}.plate{padding:22px 20px 26px;border-radius:0}.hero .wrap{width:100%}}
 </style>
 <header><div class="wrap"><b>TrainSimIDN</b>
-<nav><a href="#lintas" data-en="Route">Lintas</a><a href="#armada" data-en="Trains">Armada</a><a href="#pasang" data-en="Install">Cara pasang</a></nav>
+<nav><a href="#lintas" data-en="Route">Lintas</a><a href="#armada" data-en="Trains">Armada</a><a href="#pasang" data-en="Install">Cara pasang</a><a href="#update" data-en="Auto update">Update otomatis</a></nav>
 <button id="lang" type="button" aria-label="Switch language">EN</button></div></header>
 <div class="hero"><div class="wrap"><div class="plate">
 <h1>TrainSimIDN</h1>
@@ -137,6 +137,18 @@ header a{text-decoration:none}
 </div></section>
 
 <style>
+#update .url{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
+#update code{font:800 clamp(16px,4.4vw,24px)/1.4 Ov,system-ui,sans-serif;background:var(--card);border:2px dashed var(--ink);border-radius:8px;padding:10px 16px;overflow-wrap:anywhere;user-select:all}
+#update button{font:800 16px Ov,system-ui,sans-serif;cursor:pointer;background:var(--ink);color:#fff}
+</style>
+<section id="update"><div class="wrap">
+<h2 data-en="Automatic updates">Update otomatis</h2>
+<p data-en="Install the APK once. When the game opens with internet, it checks this address by itself, downloads the new version and shows a notice on screen. No need to download the APK again.">Pasang APK cukup sekali. Saat game dibuka dengan internet, game mengecek alamat ini sendiri, mengunduh versi baru, lalu memunculkan pemberitahuan di layar. Tidak perlu unduh APK lagi.</p>
+<div class="url"><code id="updurl">https://jtc-trainsim.pages.dev/update</code><button type="button" class="btn" id="salin" data-en="Copy address">Salin alamat</button></div>
+<p data-en="The address is already filled in inside the game. If it is empty or different, paste it into the update address field in the game settings.">Alamat ini sudah terisi di dalam game. Kalau kosong atau berbeda, tempel ke kolom alamat update di Pengaturan game.</p>
+</div></section>
+
+<style>
 footer{background:var(--night);color:#c9d2de;padding:44px 0;font-size:15px}
 footer b{color:#fff;font-size:20px;display:block;margin-bottom:8px}
 </style>
@@ -161,6 +173,8 @@ show(0);
 const names=['JR 205','Tokyo Metro 6000','CLI-125','CLI-225'],img=document.getElementById('trimg'),tabs=[...document.querySelectorAll('#tabs button')];
 tabs.forEach((b,i)=>b.onclick=()=>{tabs.forEach(t=>t.setAttribute('aria-pressed',t===b));img.src='img/tr'+i+'.jpg';img.alt=(en?names[i]+' in the game':'Rangkaian '+names[i]+' di dalam game')});
 const trans=[...document.querySelectorAll('[data-en]')];trans.forEach(e=>e.dataset.id=e.textContent);
+const salin=document.getElementById('salin');salin.onclick=()=>{const gagal=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('updurl'));const g=getSelection();g.removeAllRanges();g.addRange(r)};
+  try{navigator.clipboard.writeText(document.getElementById('updurl').textContent).then(()=>{salin.textContent=en?'Copied':'Tersalin'},gagal)}catch(e){gagal()}};
 const note=document.getElementById('note'),lb=document.getElementById('lang');
 lb.onclick=()=>{en=!en;trans.forEach(e=>e.textContent=en?e.dataset.en:e.dataset.id);lb.textContent=en?'ID':'EN';document.documentElement.lang=en?'en':'id';note.style.display='none';show(sel)};
 /* pratinjau di claude.ai tidak mengizinkan unduhan */
