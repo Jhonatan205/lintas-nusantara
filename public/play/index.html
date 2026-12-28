@@ -110,7 +110,7 @@ button:active{transform:scale(.95);background:#2563eb}
 #spd{right:auto;left:calc(50% + 10px);transform:translateX(-50%)}#desk{height:120px}
 #left{width:150px}#left button{width:71px}}
 @media(orientation:portrait){#right{width:130px}.rel{height:150px}#spd{right:146px}}
-#left,#right,#spd{z-index:1}
+#left,#right,#spd{z-index:1}#left #wsl{width:100%;padding:8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
 /* di kabin: panel pindah ke pojok kanan atas, meja kabin kelihatan */
 body.kabin #spd{top:8px;bottom:auto;left:auto;right:max(8px,env(safe-area-inset-right));transform:scale(.82);transform-origin:top right}
 body.kabin #desk{display:none}
@@ -140,7 +140,7 @@ body:has(>#notif:not([hidden])) #updPakai{display:none}
 <div id="lamps"><span id="lP">PINTU</span><span id="lS">SINYAL</span><span id="lE">EB</span></div></div>
 <div id="strip"></div>
 <div class="p" id="msg"></div>
-<div id="left"><button id="horn">📯 S.35</button><button id="door">🚪 Pintu</button><button id="pan">⚡ Panto</button><button id="cam">🎥 Luar</button></div>
+<div id="left"><button id="horn">📯 S.35</button><button id="door">🚪 Pintu</button><button id="pan">⚡ Panto</button><button id="wsl">🔀 Wesel</button><button id="cam">🎥 Luar</button></div>
 <div id="desk"></div>
 <div id="right"><div id="levers"><div class="tuas" id="tl"><small>TRAKSI</small><div class="rel"><div class="isi"></div><div class="knob">0</div></div></div><div class="tuas" id="bl"><small>REM</small><div class="rel"><div class="isi"></div><div class="knob">0</div></div></div></div><button id="emg" style="background:#b91c1c">Darurat</button></div>
 <div id="putar" class="aktif">📱↻<p data-t="putar"></p><button type="button" data-t="tetap" onclick="this.parentNode.classList.remove('aktif')"></button></div>
@@ -291,6 +291,7 @@ function panggang(root){   // satukan mesh polos yang tidak pernah berubah di ba
     const mesh=new THREE.Mesh(bg,g.jenis[0]==="P"?g.mat:matGabung(g.jenis));mesh.castShadow=g.cast;mesh.receiveShadow=true;root.add(mesh)}
 }
 function put(key,geo,mat,s,x,y,z,ry,sx,sy,sz,rz,rx){
+  if(key==="clip"||key==="foot"||key==="drop"){if(CFG.gfx==="low")return}else if(key==="clip2"){if(CFG.gfx!=="high")return;key="clip"}
   const k=key+"|"+Math.floor(s/(DETIL.test(key)?100:CH));
   if(sz>=3.9)sz*=Math.hypot(1,miringBelok(s));
   (batches[k]||(batches[k]={geo,mat,list:[]})).list.push([x,y,z,ry,sx,sy,sz,rz,rx]);
@@ -358,7 +359,7 @@ function split(s,h){if(CFG.gfx==="low")return;const x0=cx(s);
     const r=.05+acak(s+i,3)*.05;put("ker"+i%3,batuG,batuM[i%3],s,x0+x,h+.02+r*.4,-z,a*6,r*1.3,r*.8,r,b*6)}}
 // kawat LAA: kawat kontak zig-zag (stagger), kawat penggantung melengkung, dan dropper; bentang 40 m
 const gmbLurus=t=>{const G=L("Gambir");return t>G-270&&t<G+20},gmbAtap=t=>{const G=L("Gambir");return t>G-252&&t<G+4};
-function katenari(s,c){const P=t=>{const f=((t%40)+40)%40/40,n=Math.floor(t/40),sg=n%2?1:-1;return{x:cx(t)+(typeof c==="function"?c(t):mainX(t,c))+sg*.18*(1-2*f),k:cy(t)+5.7,m:cy(t)+6.55-2.1*f*(1-f)}};
+function katenari(s,c,hf){const P=t=>{const f=((t%40)+40)%40/40,n=Math.floor(t/40),sg=n%2?1:-1;return{x:cx(t)+(typeof c==="function"?c(t):mainX(t,c))+sg*.18*(1-2*f),k:(hf?hf(t):cy(t))+5.7,m:(hf?hf(t):cy(t))+6.55-2.1*f*(1-f)}};
   const kawat=(key,col,t0,t1,fy,tebal)=>{const a=P(t0),b=P(t1-.001),d=t1-t0,ya=a[fy],yb=b[fy];put(key,boxG,M(col),t0,(a.x+b.x)/2,(ya+yb)/2,-(t0+d/2),-Math.atan((b.x-a.x)/d),tebal,tebal,Math.hypot(d,yb-ya,b.x-a.x)+.02,0,Math.atan((yb-ya)/d))};
   for(let t=s-2;t<s+2;t+=2){kawat("wire",0x3a2a22,t,t+2,"k",.03);kawat("msg",0x222222,t,t+2,"m",.026)}
   for(const t of[s-1,s+1])if(Math.floor(t/5)!==Math.floor((t-2)/5)){const p=P(t);put("drop",boxG,M(0x333333),t,p.x,(p.k+p.m)/2,-t,0,.014,p.m-p.k,.014)}}
@@ -437,6 +438,7 @@ function lintas(s,h){
   insul(-5.1,6.85,-5.1,6.45);insul(-3.92,5.95,-4.25,5.85);
   seg("reg",steel,-4.25,5.85,-4.7,5.74,.035);
   }
+  if(Math.round(s/40)%20===0&&!onTrack(s,3.75,.3)){for(let i=0;i<7;i++)seg("berat",M(0x4a4d52),3.55,1.3+i*.2,3.95,1.3+i*.2,.17,.4);seg("tali",steel,3.75,2.6,3.75,6.7,.025);put("disc",discG,steel,s,x0+3.75,h+6.75,-s,ry,.24,.08,.24,Math.PI/2);seg("tali",steel,3.3,6.9,3.75,6.9,.05)}
   // penyulang di puncak tiang
   for(const[px,y]of[[3.3,8.9],[-7.6,8.7]]){if(onTrack(s,px,.3))continue;seg("clamp",steel,px-.55,y-.15,px+.55,y-.15,.08);for(const o of[-.45,.45])put("disc",discG,white,s,x0+px+o,h+y,-s,ry,.1,.2,.1)}
 }
@@ -507,7 +509,7 @@ stations.forEach((t,i)=>{const l=LAY[t.n];if(!l||!l.tr||i==MR)return;const s=t.s
     if(!l.end&&!l.endN)seg(s-400,s-270,m,x,s-270,true)}
   const luar=l.e!==undefined?[l.e,OTHER-l.w]:[],xs=[...l.pl.map(p=>p[0]-p[1]/2),...[...l.tr,...luar].map(x=>x-1.8)],xe=[...l.pl.map(p=>p[0]+p[1]/2),...[...l.tr,...luar].map(x=>x+1.8)];
   EXT.push([l.end?s-300:l.endN?s-290:s-400,s+150,Math.min(...xs),Math.max(...xe)])});
-for(const g of SEG)if(g.up&&g.a>=L("Gambir")-401&&g.e<=L("Gambir")+151&&[g.x1,g.x2].some(x=>x===-14.2||x===9.6)){g.gmb=true;g.main=g.x1===g.x2?null:[g.x1,g.x2].find(x=>x===0||x===OTHER)}
+for(const g of SEG)if(g.up&&["Gambir","Pasar Minggu","Depok","Depok Baru"].some(n=>g.a>=L(n)-401&&g.e<=L(n)+151)){g.gmb=true;g.main=g.x1===g.x2?null:[g.x1,g.x2].find(x=>x===0||x===OTHER);if(g.main===undefined)g.main=null}
 const extAt=s=>EXT.find(e=>s>=e[0]&&s<=e[1]);
 const segX=(g,t)=>g.x1+(g.x2-g.x1)*(g.b>g.a?(g.lin?Math.max(0,Math.min(1,(t-g.a)/(g.b-g.a))):smooth((t-g.a)/(g.b-g.a))):1);
 // ada rel lantai bawah di sekitar (t,x)? dipakai supaya tiang tidak berdiri di tengah rel
@@ -520,8 +522,8 @@ function tanjakan(g,t){
   const p=(key,c,ox,y,w,hh,l,z)=>put(key,boxG,M(c),t,cx(t)+X+ox+(z||0)*dx,y+(z||0)*dh,-(t+(z||0)),ry,w,hh,l,0,rx);
   p("yb",0x74685d,0,h+.05,3.2,.12,len);
   for(const o of[-.55,.55]){p("foot",0x5a4336,o,h+.21,.15,.04,len);p("web",0x4a372d,o,h+.28,.05,.1,len);p("head",0xc9ced6,o,h+.35,.08,.05,len)}
-  for(const d of[-1.3,0,1.3])p("yt",0x9d998f,0,h+.14,2.1,.12,.3,d);
-  p("wire",0x222222,0,h+5.7,.04,.04,len);
+  for(let d=-1.67;d<2;d+=.667){p("yt",0x9d998f,0,h+.14,2.1,.12,.27,d);for(const o of[-.69,-.41,.41,.69])p("clip2",0x2b2622,o,h+.22,.09,.06,.14,d)}
+  p("wire",0x222222,0,h+5.7,.03,.03,len);p("msg",0x222222,0,h+6.35,.026,.026,len);p("drop",0x333333,0,h+6.02,.014,.65,.014);
 }
 function dekTanjakan(t){   // struktur penopang tanjakan (timbunan lalu viaduk)
   const [a,b]=SEG.filter(q=>q.hf).slice(0,2),xa=t<=a.b?segX(a,t):-9.2,xb=t<=b.b?segX(b,t):-13.8,h=naik(t),dh=(naik(t+2)-naik(t-2))/4,rx=Math.atan(dh);
@@ -535,7 +537,7 @@ function dekTanjakan(t){   // struktur penopang tanjakan (timbunan lalu viaduk)
 const bawah=(t,x)=>SEG.some(q=>!q.up&&(!q.hf||q.hf(t)<2)&&t>=q.a-2&&t<=q.e+2&&Math.abs(segX(q,t)-x)<2.6);
 // wesel Gambir: lidah, jantung, rel paksa, bantalan panjang, penggerak wesel
 function weselGmb(g,t){
-  const X=u=>segX(g,u),m=g.main,D=u=>m==null?99:Math.abs(X(u)-mainX(u,m)),sg=m==null?0:Math.sign((g.x1===m?g.x2:g.x1)-m);
+  const X=u=>segX(g,u),m=g.main,dkt=u=>m!=null?m:Math.abs(X(u)-mainX(u,0))<Math.abs(X(u)-mainX(u,OTHER))?0:OTHER,D=u=>Math.abs(X(u)-mainX(u,dkt(u))),sg=m==null?0:Math.sign((g.x1===m?g.x2:g.x1)-m);
   const rel=(u,x,y,w,hh,len,ry,key,c)=>cube(key,c,u,x,cy(u)+y,w,hh,len,ry);
   for(let u=t;u<t+4&&u<g.e;u+=2){const x0=X(u),x1=X(u+2),dx=(x1-x0)/2,ry=-yaw(u+1)-Math.atan(dx),len=Math.hypot(2,x1-x0)+.04,xm=(x0+x1)/2,d=D(u+1),c=u+1;
     if(d<.04)continue;
@@ -546,25 +548,10 @@ function weselGmb(g,t){
   // bantalan: menyatu (panjang) selama kedua jalur masih berimpit
   for(let u=Math.ceil(t/.667)*.667;u<t+4&&u<g.e;u+=.667){const x=X(u),d=D(u),ry=-yaw(u);
     if(d<.04)continue;
-    if(d<2.6){const xm=mainX(u,m);cube("wtie",0x8f8a7e,u,(x+xm)/2,cy(u)+.095,d+2.3,.145,.28,ry);for(const o of[-.69,-.41,.41,.69])cube("clip",0x2b2622,u,x+o,cy(u)+.18,.09,.06,.14)}
+    if(d<2.6){const xm=mainX(u,dkt(u));cube("wtie",0x8f8a7e,u,(x+xm)/2,cy(u)+.095,d+2.3,.145,.28,ry);for(const o of[-.69,-.41,.41,.69])cube("clip2",0x2b2622,u,x+o,cy(u)+.18,.09,.06,.14)}
     else cube("tie",0xa9a59c,u,x,cy(u)+.09,2.1,.14,.27,ry-Math.atan((X(u+1)-X(u-1))/2))}
   if(m==null)return;
-  if(g.tf===undefined){g.tf=0;for(let u=g.a;u<g.b;u+=.25)if((D(u)-1.1)*(D(u+.25)-1.1)<=0){g.tf=u;break}}
-  const tf=g.tf;
-  if(tf>=t&&tf<t+4){const xm=mainX(tf,m),px=xm+sg*.55,maju=g.x1===m?1:-1,a=Math.atan((X(tf+1)-X(tf-1))/2);
-    // jantung wesel (baja mangan) dan rel sayap
-    cube("jantung",0x55504a,tf,px,cy(tf)+.335,.2,.06,2.2,-yaw(tf)-a/2);
-    for(const e of[-1,1])cube("sayap",0xb9bec6,tf-maju*1.7,px+e*.16,cy(tf)+.33,.07,.07,1.6,-yaw(tf)+e*.07*maju);
-    // rel paksa di rel seberang jantung
-    cube("paksa",0x8d939c,tf,xm-sg*.55+sg*.13,cy(tf)+.34,.07,.08,4.4,-yaw(tf));
-    cube("paksa",0x8d939c,tf,X(tf)+sg*.55-sg*.13,cy(tf)+.34,.07,.08,4.4,-yaw(tf)-a)}
-  // penggerak wesel di ujung lidah, di sisi luar jalur utama
-  const tp=g.x1===m?g.a+3:g.b-3;
-  if(tp>=t&&tp<t+4){const xm=mainX(tp,m),px=xm+sg*1.85,ry=-yaw(tp);
-    cube("wpanjang",0x8f8a7e,tp,xm+sg*.55,cy(tp)+.1,3.2,.15,.3,ry);
-    cube("motor",0x3b4046,tp,px,cy(tp)+.3,.55,.28,1.15,ry);cube("motortutup",0xf2c200,tp,px,cy(tp)+.46,.45,.05,.95,ry);
-    cube("batang",0x1d1a18,tp,(px+xm)/2,cy(tp)+.2,Math.abs(px-xm)+.9,.06,.08,ry);
-    cube("lampuT",0x2b2f33,tp,px+sg*.3,cy(tp)+.6,.07,.6,.07,ry);cube("lampuW",0xf5f5f5,tp,px+sg*.3,cy(tp)+1,.26,.26,.26,ry)}
+  g.h=g.h||{};weselHias(t,X,u=>mainX(u,m),g.a,g.b,g.x1===m?g.a+3:g.b-3,g.h);
 }
 function yard(A,B){
   for(let t=A+2;t<B;t+=4){if(t<MG+200||t>MG+840)continue;
@@ -579,8 +566,8 @@ function yard(A,B){
       if(g.up&&(Math.abs(X-mainX(t,0))<.3||Math.abs(X-mainX(t,OTHER))<.3))continue;
       cube("yb",0x74685d,t,X,h+(g.up?.03:.04),3.2,.12,len,ry);
       for(const r of[-.55,.55]){cube("foot",0x5a4336,t,X+r,h+.21,.15,.04,len,ry);cube("web",0x4a372d,t,X+r,h+.28,.05,.1,len,ry);cube("head",0xc9ced6,t,X+r,h+.35,.08,.05,len,ry)}
-      for(const d of[-1.3,0,1.3])cube("yt",0x9d998f,t+d,X+d*dx,h+.14,2.1,.12,.3,ry);
-      cube("wire",0x222222,t,X,h+5.7,.04,.04,len,ry);
+      for(let d=-1.67;d<2;d+=.667){cube("yt",0x9d998f,t+d,X+d*dx,h+.14,2.1,.12,.27,ry);for(const o of[-.69,-.41,.41,.69])cube("clip2",0x2b2622,t+d,X+d*dx+o,h+.22,.09,.06,.14)}
+      katenari(t,u=>x(u),u=>g.up||g.rata?cy(u):g.m?cy(u)*(1-smooth((u-g.a)/(g.b-g.a)))-.45*smooth((u-g.a)/(g.b-g.a)):-.45);
     }}
   for(let t=A+2;t<B;t+=4){if(t<TB+60||t>ME+200)continue;const w=t>MG-930;cube("ker",0x857d73,t,w?-36:-24,-.575,w?200:80,.05,4.1)
     for(const g of SEG)if(g.stop&&g.e>=t&&g.e<t+4){cube("badug",0xf2c200,g.e,g.x2,.05,2.2,.9,.6);cube("badr",0xc0202a,g.e,g.x2,.55,.3,.3,.3)}}
@@ -592,7 +579,7 @@ function yard(A,B){
       const utama=x=>[0,OTHER].some(c=>Math.abs(mainX(t,c)-x)<2&&Math.abs(cy(t)-h)<2);
       for(let k=0;k<40&&(onTrack(t,l,.15)||utama(l));k++)l-=.5;for(let k=0;k<40&&(onTrack(t,r,.15)||utama(r));k++)r+=.5;
       for(const x of[l,r])cube("lm",0x8d949b,t,x,h+3,.25,7.2,.25);cube("lb",0x9aa1a8,t,(l+r)/2,h+6.4,r-l+.2,.18,.18);
-      for(let q=i;q<j;q++)cube("drop",0x555a60,t,xs[q][0],xs[q][1]+6.05,.07,.7,.07)}}
+      for(let q=i;q<j;q++){cube("drop",0x555a60,t,xs[q][0],xs[q][1]+6.05,.07,.7,.07);cube("iso",0x5a2d1e,t,xs[q][0],xs[q][1]+6.34,.16,.22,.16)}}}
   for(let t=A+2;t<B;t+=4){if(t>MG-330&&t<ME)cube("pave",0xb9bdc1,t,-43,-.56,58,.06,4.1)} // lantai beton emplasemen
   for(let t=A+2;t<B;t+=4){if(t<MG-400||t>ME+40)continue;
     // 4 peron pulau di lantai bawah
@@ -658,9 +645,9 @@ function cabang(A,B){
   for(const Q of CAB)for(let i=0;i<Q.length-1;i++){const[t,x,h]=Q[i],[t2,x2,h2]=Q[i+1],m=(t+t2)/2;if(m<A||m>=B)continue;
     const dt=t2-t,dx=x2-x,len=Math.hypot(dt,dx);if(len<.05)continue;const ry=-yaw(m)+Math.atan2(dx,-dt),X=(x+x2)/2,H=(h+h2)/2,nx=dt/len,nt=-dx/len;
     cube("yb",0x74685d,m,X,H+.03,3.2,.12,len+.3,ry);
-    for(const r of[-.55,.55])cube("yr",0xb4bac2,m+r*nt,X+r*nx,H+.3,.08,.14,len+.15,ry);
-    for(const u of[.25,.75])cube("yt",0x9d998f,t+dt*u,x+dx*u,H+.14,2.1,.12,.3,ry);
-    cube("wire",0x222222,m,X,H+5.7,.04,.04,len+.1,ry);
+    for(const r of[-.55,.55]){cube("foot",0x5a4336,m+r*nt,X+r*nx,H+.21,.15,.04,len+.15,ry);cube("web",0x4a372d,m+r*nt,X+r*nx,H+.28,.05,.1,len+.15,ry);cube("head",0xc9ced6,m+r*nt,X+r*nx,H+.35,.08,.05,len+.15,ry)}
+    for(let j=0,nj=Math.max(1,Math.round(len/.667));j<nj;j++){const u=(j+.5)/nj;cube("yt",0x9d998f,t+dt*u,x+dx*u,H+.14,2.1,.12,.27,ry);for(const o of[-.69,-.41,.41,.69])cube("clip2",0x2b2622,t+dt*u+o*nt,x+dx*u+o*nx,H+.22,.09,.06,.14,ry)}
+    cube("wire",0x222222,m,X,H+5.7,.03,.03,len+.1,ry);cube("msg",0x222222,m,X,H+6.35,.026,.026,len+.1,ry);cube("drop",0x333333,m,X,H+6.02,.014,.65,.014,ry);
         if(H>.15&&H<=1.5)cube("girder",0x857d73,m,X,(H-.6)/2,4.6,H+.6,len+.4,ry); // timbunan tanjakan
         if(H>1.5){cube("girder",0xaaa79f,m,X,H-.55,4.6,.9,len+.4,ry);if(i%8==0&&!CAB.some(R=>R!==Q&&R.some(p=>p[2]<H-2&&Math.hypot(p[0]-m,p[1]-X)<3.6)))cube("pil",0xbcb8af,m,X,H/2-.8,1.4,H-.6,1.4,ry)}
   }
@@ -704,6 +691,8 @@ if(A<END+60)for(let s=A;s<B&&s<=L("Jakarta Kota")+2;s+=4){
   for(const c of[0,OTHER])for(const o of[-.55,.55]){const X=mainX(s,c)+o,ry=-yaw(s)-miring(s,c),len=4*Math.hypot(1,Math.tan(miring(s,c)))+.1;cube("foot",0x5a4336,s,X,h+.18,.15,.04,len,ry);cube("web",0x4a372d,s,X,h+.25,.05,.1,len,ry);cube("head",0xc9ced6,s,X,h+.32,.08,.05,len,ry)}
   for(let x=-1.67;x<2;x+=.667){const t=s+x;for(const c of[0,OTHER]){const X=mainX(t,c);cube("tie",0xa9a59c,t,X,cy(t)+.09,2.1,.14,.27);for(const o of[-.69,-.41,.41,.69])cube("clip",0x2b2622,t,X+o,cy(t)+.18,.09,.06,.14)}}
   for(const c of[0,OTHER])katenari(s,c);
+  for(const w of WSL)if(w.silang&&s+2>w.a&&s-2<w.b){silangRel(w,s-2);if(s>=w.a&&s<w.b)katenari(s,t=>w.dari.c+(w.ke.c-w.dari.c)*smooth((t-w.a)/(w.b-w.a)))}
+  for(const g of LEBAR)if(!g.ujung)for(const c of[0,OTHER])for(const[a,b,tp,id]of[[g.s-400,g.s-270,g.s-397,"h1"],[g.s+20,g.s+150,g.s+147,"h2"]])if(s+2>a&&s-2<b)weselHias(s-2,t=>mainX(t,c),()=>c,a,b,tp,g[id+c]||(g[id+c]={}));
   for(const g of SEG)if(g.gmb&&s>=g.a&&s<g.e)katenari(s,t=>segX(g,t));
   if(!gmbAtap(s)&&!FLY.some(f=>Math.abs(s-f[0])<f[2]))for(const[px,y]of[[3.3,8.9],[-7.6,8.7]])for(const o of[-.45,.45])cube("feed",0x2a2a2a,s,px+o,h+y+.12,.025,.025,4.1);
   if(h>.1&&h<=.6)cube("ker",0x857d73,s,-2.15,(h-.29-.62)/2,12.5,h+.34,4.1); // timbunan kaki tanjakan
@@ -719,14 +708,12 @@ for(let s=Math.ceil(A/40)*40;s<B&&s<Math.min(END,L("Jakarta Kota")+2);s+=40){con
   const ex=extAt(s);
   if(ex&&gmbAtap(s))continue;
   const gmb=ex&&ex[1]===L("Gambir")+150;
-  if(ex&&!gmb){for(const x of[ex[2]-.6,ex[3]+.6])cube("mast",0x8d949b,s,x,3.5,.25,8.6,.25);bar(s,(ex[2]+ex[3])/2,7.1,ex[3]-ex[2]+1.4,0);bar(s,(ex[2]+ex[3])/2,7.75,ex[3]-ex[2]+1.4,0);
-    for(const c of[mainX(s,0),mainX(s,OTHER),...lay(stations.find(t=>t.s+150===ex[1]).n).tr])cube("drop",0x555a60,s,c,6.4,.07,1.4,.07);continue}
-  if(h<.5){lintas(s,h);continue}
-  const up=SEG.filter(g=>(g.up||g.hf&&s>=MG+540)&&s>g.a&&s<=g.e).map(g=>segX(g,s)),ends=[Math.min(OTHER,...up)-2.8,Math.max(0,...up)+2.8],mid=(ends[0]+ends[1])/2,span=ends[1]-ends[0]+.2;
+  if(!ex&&h<.5){lintas(s,h);continue}
+  const up=SEG.filter(g=>(g.up||g.hf&&s>=MG+540)&&s>g.a&&s<=g.e).map(g=>segX(g,s)),ends=ex&&!gmb?[ex[2]-.6,ex[3]+.6]:[Math.min(OTHER,...up)-2.8,Math.max(0,...up)+2.8],mid=(ends[0]+ends[1])/2,span=ends[1]-ends[0]+.2;
   for(const o of ends){for(const dx of[-.11,.11])cube("mast",0x8d949b,s,o+dx,h+3.9,.07,7.8,.22);for(let y=.5;y<7.6;y+=.55)bar(s,o,h+y,.28,.6);cube("base",0x77736c,s,o,h+.2,.55,.5,.55)}
   bar(s,mid,h+7.1,span,0);bar(s,mid,h+7.75,span,0);
   for(let i=0;i<Math.floor(span/.74);i++)bar(s,ends[0]+.3+i*.74,h+7.42,.92,i%2?.95:-.95);
-  for(const c of[0,OTHER,...(gmb?up.filter(x=>Math.abs(x)>.6&&Math.abs(x-OTHER)>.6):[])]){cube("drop",0x555a60,s,c,h+6.7,.06,.8,.06);cube("iso",0x5a2d1e,s,c,h+6.9,.18,.3,.18);bar(s,c+.8,h+6.05,1.7,-.22)}}
+  for(const c of[mainX(s,0),mainX(s,OTHER),...(ex?up.filter(x=>Math.abs(x-mainX(s,0))>.6&&Math.abs(x-mainX(s,OTHER))>.6):[])]){cube("drop",0x555a60,s,c,h+6.7,.06,.8,.06);cube("iso",0x5a2d1e,s,c,h+6.9,.18,.3,.18);bar(s,c+.8,h+6.05,1.7,-.22)}}
 for(let s=A;s<B&&s<Math.min(END,L("Jakarta Kota"));s+=4){const u=((s%40)+40)%40/40,y=cy(s)+5.75+1.2*Math.pow(2*u-1,2);
   const yy=t=>{const v=((t%40)+40)%40/40;return cy(t)+5.75+1.2*Math.pow(2*v-1,2)},y1=yy(s-2),y2=yy(s+1.999),ym=(y1+y2)/2;
   for(const c of[0,OTHER]){put("msg",boxG,M(0x2a2a2a),s,cx(s)+c,ym,-s,-yaw(s),.03,.03,Math.hypot(4,y2-y1)+.05,0,Math.atan((y2-y1)/4));if(s%8==0)cube("hang",0x2a2a2a,s,c,(y+cy(s)+5.7)/2,.02,y-cy(s)-5.7,.02)}}
@@ -1192,6 +1179,85 @@ function buildTrain(k,n){
 let mine;
 const headL=new THREE.PointLight(0xfff2c0,0,60);scene.add(headL);
 // lintasan KA Bandara: dari jalur utama turun ke lantai bawah Manggarai (lepas Tebet)
+// ===== wesel yang bisa diatur & lintasan kereta =====
+const UT=c=>({k:"u"+c,c}),SP=x=>({k:"x"+x,x}),laneX=(t,L_)=>L_.x===undefined?mainX(t,L_.c):L_.x;
+const WSL=[],LAJUR={};
+{const tambah=(a,b,dari,ke,nama,silang)=>WSL.push({id:WSL.length,a,b,dari,ke,nama,silang});
+  for(const t of stations){const s=t.s,n=t.n;
+    if(n==="Gambir"||n==="Pasar Minggu")for(const x of LAY[n].tr){const m=x>0?0:OTHER;tambah(s-400,s-270,UT(m),SP(x),n);tambah(s+20,s+150,SP(x),UT(m),n)}
+    if(n==="Depok")for(const c of[0,OTHER]){tambah(s-400,s-400,UT(c),SP(c),n);tambah(s+150,s+150,SP(c),UT(c),n)}
+    if(n==="Depok Baru")for(const c of[0,OTHER]){tambah(s-400,s-300,UT(c),SP(-2.3),n);tambah(s+40,s+150,SP(-2.3),UT(c),n)}
+    if(["Cilebut","Bojonggede","Citayam","Depok","Pondok Cina","Universitas Indonesia","Universitas Pancasila","Lenteng Agung","Tanjung Barat","Pasar Minggu","Pasar Minggu Baru","Duren Kalibata","Cawang","Cikini","Juanda","Sawah Besar","Mangga Besar"].includes(n)){
+      tambah(s+180,s+250,UT(0),UT(OTHER),n,true);tambah(s+270,s+340,UT(OTHER),UT(0),n,true)}}
+  for(const L_ of[UT(0),UT(OTHER),...WSL.flatMap(w=>[w.dari,w.ke])])LAJUR[L_.k]=L_}
+// posisi samping rel pada meter t, mengikuti wesel yang sudah dilewati (dir = arah jalan)
+function xJalur(t,awal,jejak,dir){let x=laneX(t,awal);for(const e of jejak){
+    const k=e.a===e.b?((t-e.a)*dir>=0?1:0):smooth(dir>0?(t-e.a)/(e.b-e.a):(e.b-t)/(e.b-e.a));
+    if(k)x=x*(1-k)+laneX(t,dir>0?e.ke:e.dari)*k}return x}
+const xKu=t=>st&&st.awal&&!st.trip.air?xJalur(t,st.awal,st.jejak,D):route(t,D,!!(st&&st.trip&&st.trip.air))[0];
+const fxKu=t=>[xKu(t),st&&st.trip&&st.trip.air?route(t,D,true)[1]:cy(t)];
+const arahRel=x=>x>=-2.35?1:-1;
+// wesel terdekat di depan untuk jalur yang sedang dilalui
+function weselDepan(){
+  if(!st||!st.awal||st.trip.air)return null;
+  const P=w=>D>0?w.a:w.b,dari=w=>D>0?w.dari:w.ke,ke=w=>D>0?w.ke:w.dari;
+  const c=WSL.filter(w=>dari(w).k===st.jalur.k&&(P(w)-st.s)*D>0);if(!c.length)return null;
+  const p=c.reduce((m,w)=>(P(w)-m)*D<0?P(w):m,P(c[0])),sama=c.filter(w=>Math.abs(P(w)-p)<1).sort((a,b)=>(ke(b).c===X0)-(ke(a).c===X0));
+  const opsi=st.jalur.x===undefined?[null,...sama]:sama;   // null = lurus
+  const i=st.pilih&&st.pilih.p===p?st.pilih.i%opsi.length:0;
+  return{p,opsi,i,w:opsi[i],ke:opsi[i]?ke(opsi[i]):st.jalur,nama:sama[0].nama}}
+function aturWesel(){if(!st.run)return;const w=weselDepan();if(!w)return say("Tidak ada wesel di depan");
+  if(w.opsi.length<2)return say("Ujung sepur: hanya bisa keluar ke jalur utama");
+  st.pilih={p:w.p,i:(w.i+1)%w.opsi.length};tone(520,.08,0);tone(390,.12,.09);ketuk(.6,.15);const n=weselDepan();say("🔀 Wesel "+n.nama+": "+teksWesel(n),3)}
+function teksWesel(w){const i=LG[CFG.lang]||0,T_=a=>a[i];
+  if(!w.w)return T_(["LURUS","STRAIGHT","直進","ПРЯМО"]);
+  if(w.ke.x===undefined&&st.jalur.x!==undefined)return T_(["KELUAR ke jalur","EXIT to track","本線へ","ВЫХОД НА ПУТЬ"])+" "+(w.ke.c===0?"JAKK":"BOO");
+  if(w.ke.x===undefined)return T_(["PINDAH ke jalur","CROSS to track","渡り線","НА ПУТЬ"])+" "+(w.ke.c===0?"JAKK":"BOO");
+  return T_(["BELOK ke sepur","DIVERGE to loop","分岐","ОТКЛОНЕНИЕ"])+(w.ke.x>-2.3?" ▶":" ◀")}
+function lewatWesel(sebelum){const s=st.s;st.s=sebelum;const w=weselDepan();st.s=s;
+  if(!w||(w.p-s)*D>0)return;
+  if(w.w){st.jejak.push(w.w);st.jalur=w.ke}st.pilih=null;
+  while(st.jejak.length>3){const e=st.jejak.shift();st.awal=D>0?e.ke:e.dari}}
+// ada kereta lain di rel yang akan kita lalui? (rem darurat otomatis)
+function bahayaDepan(){
+  if(st.v<.5||st.trip.air)return false;
+  const jauh=st.v*st.v/2+25,w=weselDepan(),jejak=w&&w.w&&(w.p-st.s)*D<jauh?[...st.jejak,w.w]:st.jejak;
+  const lain=[...ai.filter(a=>a.on).map(a=>({s:a.s,d:a.dir,len:a.len,f:t=>route(t,a.dir,a.air)})),
+    ...[...MB.peers.values()].map(q=>({s:q.s,d:q.d,len:q.n*20.1,f:q.fx})),...(kj&&kj.go?[{s:kj.s,d:-1,len:kj.len,f:kjPos,kj:1}]:[])];
+  for(const b of lain){const lo=Math.min(b.s,b.s-b.d*b.len),hi=Math.max(b.s,b.s-b.d*b.len);
+    for(let u=1;u<=jauh;u+=5){const p=st.s+D*u;if(p<lo-3||p>hi+3)continue;const[bx,by]=b.f(p);
+      if(Math.abs(xJalur(p,st.awal,jejak,D)-(b.kj?bx-cx(p):bx))<2&&Math.abs(cy(p)-by)<2)return true}}
+  return false}
+// ===== rel wesel =====
+// jantung wesel, rel sayap, rel paksa, dan penggerak wesel; fx = rel belok, fm = rel lurus
+function weselHias(t,fx,fm,a,b,tp,simpan){
+  const D_=u=>Math.abs(fx(u)-fm(u));
+  if(simpan.tf===undefined){simpan.tf=-1;for(let u=a;u<b;u+=.25)if((D_(u)-1.1)*(D_(u+.25)-1.1)<=0){simpan.tf=u;break}}
+  const tf=simpan.tf,sgn=u=>Math.sign(fx(u)-fm(u))||1,maju=tp<(a+b)/2?1:-1;
+  if(tf>=t&&tf<t+4){const sg=sgn(tf),xm=fm(tf),px=xm+sg*.55,al=Math.atan((fx(tf+1)-fx(tf-1))/2),am=Math.atan((fm(tf+1)-fm(tf-1))/2);
+    cube("jantung",0x55504a,tf,px,cy(tf)+.335,.2,.06,2.2,-yaw(tf)-(al+am)/2);
+    for(const e of[-1,1])cube("sayap",0xb9bec6,tf-maju*1.7,px+e*.16,cy(tf)+.33,.07,.07,1.6,-yaw(tf)+e*.07*maju);
+    cube("paksa",0x8d939c,tf,xm-sg*.55+sg*.13,cy(tf)+.34,.07,.08,4.4,-yaw(tf)-am);
+    cube("paksa",0x8d939c,tf,fx(tf)+sg*.55-sg*.13,cy(tf)+.34,.07,.08,4.4,-yaw(tf)-al)}
+  if(tp>=t&&tp<t+4){const sg=sgn(tp+maju*30),xm=fm(tp),px=xm+sg*1.85,ry=-yaw(tp);
+    cube("wpanjang",0x8f8a7e,tp,xm+sg*.55,cy(tp)+.1,3.2,.15,.3,ry);
+    cube("motor",0x3b4046,tp,px,cy(tp)+.3,.55,.28,1.15,ry);cube("motortutup",0xf2c200,tp,px,cy(tp)+.46,.45,.05,.95,ry);
+    cube("batang",0x1d1a18,tp,(px+xm)/2,cy(tp)+.2,Math.abs(px-xm)+.9,.06,.08,ry);
+    cube("lampuT",0x2b2f33,tp,px+sg*.3,cy(tp)+.6,.07,.6,.07,ry);cube("lampuW",0xf5f5f5,tp,px+sg*.3,cy(tp)+1,.26,.26,.26,ry)}
+}
+// wesel silang antara dua jalur utama
+function silangRel(w,t){
+  const x1=w.dari.c,x2=w.ke.c,X=u=>x1+(x2-x1)*smooth((u-w.a)/(w.b-w.a)),dekat=u=>Math.abs(X(u)-x1)<Math.abs(X(u)-x2)?x1:x2,D_=u=>Math.abs(X(u)-dekat(u));
+  for(let u=t;u<t+4&&u<w.b;u+=2){const a=X(u),b=X(u+2),dx=(b-a)/2,ry=-yaw(u+1)-Math.atan(dx),len=Math.hypot(2,b-a)+.04,xm=(a+b)/2,d=D_(u+1),c=u+1;
+    if(d<.04)continue;
+    for(const r of[-.55,.55]){const lidah=d<.3;
+      if(!lidah){cube("foot",0x5a4336,c,xm+r,cy(c)+.18,.15,.04,len,ry);cube("web",0x4a372d,c,xm+r,cy(c)+.25,.05,.1,len,ry)}
+      cube("head",0xc9ced6,c,xm+r,cy(c)+.322,lidah?.045:.08,.05,len,ry)}}
+  for(let u=Math.ceil(t/.667)*.667;u<t+4&&u<w.b;u+=.667){const x=X(u),d=D_(u);if(d<.04)continue;
+    cube("wtie",0x8f8a7e,u,(x+dekat(u))/2,cy(u)+.095,d+2.3,.145,.28,-yaw(u));for(const o of[-.69,-.41,.41,.69])cube("clip2",0x2b2622,u,x+o,cy(u)+.18,.09,.06,.14)}
+  const mid=(w.a+w.b)/2;w.h1=w.h1||{};w.h2=w.h2||{};
+  weselHias(t,X,()=>x1,w.a,mid,w.a+3,w.h1);weselHias(t,X,()=>x2,mid,w.b,w.b-3,w.h2);
+}
 function route(m,dir,air){const x0=mainX(m,dir>0?0:OTHER);if(!air)return[x0,cy(m)];
   const TB=L("Tebet"),M0=L("Manggarai"),lead=dir>0?-32:-45,plat=dir>0?-32:-54;
   if(m<=TB+40)return[x0,cy(m)];
@@ -1199,7 +1265,7 @@ function route(m,dir,air){const x0=mainX(m,dir>0?0:OTHER);if(!air)return[x0,cy(m
   const k=smooth((m-(M0-540))/90)*(1-smooth((m-(M0+100))/90));return[lead+(plat-lead)*k,-.45]}
 const routeP=(m,dir,air,up)=>{const[x,y]=route(m,dir,air);return new THREE.Vector3(cx(m)+x,y+up,-m)};
 function pose(c,m,at_,flip){const f=at_(m+6.8),b=at_(m-6.8),dx=f[0]-b[0],dy=f[1]-b[1];c.position.set((f[0]+b[0])/2,(f[1]+b[1])/2,-m);c.rotation.order="YXZ";c.rotation.y=-Math.atan(dx/13.6)+(flip?Math.PI:0);c.rotation.x=(flip?-1:1)*Math.atan(dy/Math.hypot(13.6,dx))}
-function place(cars,s,off,dir,air){let m=s-dir*10*rapat(s);cars.forEach((c,i)=>{if(i)m-=dir*20.1*rapat(m);pose(c,m,t=>{const[x,y]=route(t,dir,air);return[cx(t)+x,y]},dir<0);c.visible=m>-250&&m<END+80&&Math.abs(m-st.s)<farView})}
+function place(cars,s,off,dir,air,fx){let m=s-dir*10*rapat(s);cars.forEach((c,i)=>{if(i)m-=dir*20.1*rapat(m);pose(c,m,t=>{const[x,y]=fx?fx(t):route(t,dir,air);return[cx(t)+x,y]},dir<0);c.visible=m>-250&&m<END+80&&Math.abs(m-st.s)<farView})}
 let ai=[],lowT=[],parked=[];
 function placeLow(cars,s,x){cars.forEach((c,i)=>{const m=s-i*20.1;pose(c,m,t=>[cx(t)+x,-.45],false);c.visible=Math.abs(m-st.s)<farView})}
 function muat(x,n,pusat){ // rentang posisi kepala terpanjang/terdekat yang muat di rel x
@@ -1699,13 +1765,16 @@ function stepKJ(dt){
     if(lewat&&trains(-1).every(b=>b.s<G-1200||b.s>G+400)){a.go=true;kjSudah[e.m]=1}return}
   let dist=1e9;if(a.s>M0+800){for(const q of SM.sig[-1])if((q.s-a.s)*-1>0){if(q.asp==="r")dist=(a.s-q.s)-12;break}
     for(const b of trains(-1))if(b.s<a.s&&b!==a)dist=Math.min(dist,a.s-b.s-b.len-40)}
+  if(st.awal&&!st.trip.air&&Math.abs(xKu(st.s)-(kjPos(st.s)[0]-cx(st.s)))<2){const u=st.s-D*MYN*20.1,sela=a.s-Math.max(st.s,u);
+    if(sela>-5){dist=Math.min(dist,sela-40);
+      if(D>0&&sela<130&&st.v<.1&&a.v<.1){a.hdg=(a.hdg||0)+dt;if(a.hdg>8){say("📻 PPKA: KA lawan arah dialihkan, silakan lanjut pelan-pelan",5);buangKAJJ();return}}else a.hdg=0}}
   dist=Math.max(0,dist);a.v=Math.max(0,Math.min(a.v+.4*dt,limitAt(a.s)/3.6,Math.sqrt(dist)));a.s-=Math.min(a.v*dt,dist);
   if(a.s<M0-280)buangKAJJ()}
 function drawKJ(){if(!kj)return;let m=kj.s;kj.cars.forEach((c,i)=>{if(i)m+=20.1*rapat(m);pose(c,m,kjPos,true);c.visible=m>M0_KJ()&&Math.abs(m-st.s)<farView})}
 const M0_KJ=()=>L("Manggarai")-200;
 // kereta AI: patuh sinyal, jaga jarak, berhenti di stasiun
 const OCC=a=>!(a.air&&a.dir>0&&a.s>L("Tebet")+100)&&!(a.air&&a.dir<0&&a.s>L("Tebet")+900);
-const player=()=>({s:st.s,dir:D,air:!!(st.trip&&st.trip.air),len:MYN*20.1,on:true});
+const player=()=>({s:st.s,dir:D,air:!!(st.trip&&st.trip.air),len:MYN*20.1,on:!!(st.trip&&st.trip.air)||arahRel(xKu(st.s))===D});
 function trains(d){return[player(),...ai,...mbKereta(),...(kj&&kj.go&&kj.s>L("Manggarai")+800?[kj]:[])].filter(a=>a.on&&a.dir===d&&OCC(a))}
 function clearAt(a,s){return trains(a.dir).every(b=>b===a||(b.s-s)*a.dir<-500||(b.s-s)*a.dir>b.len+700)}
 function spawn(a,s){a.s=s;a.v=0;a.wait=0;a.on=true;a.hati=false;const last=a.dir>0?lastSt(a.air):0;let i=a.dir>0?0:lastSt(a.air);
@@ -1734,6 +1803,9 @@ function stepTrain(a,dt){
   let dist=(stopS(a.i,d,a.n,a.air)-a.s)*d;const stop=dist;
   if(OCC(a)){for(const q of SM.sig[d])if((q.s-a.s)*d>0){if(q.asp==="r")dist=Math.min(dist,(q.s-a.s)*d-12);break}
     for(const b of trains(d))if(b.s!==a.s&&(b.s-a.s)*d>0)dist=Math.min(dist,(b.s-a.s)*d-b.len-40)}
+  if(!a.air&&st.awal&&Math.abs(xKu(st.s)-mainX(st.s,d>0?0:OTHER))<2){const u=st.s-D*MYN*20.1,dekat=d>0?Math.min(st.s,u):Math.max(st.s,u),sela=(dekat-a.s)*d;
+    if(sela>-5){dist=Math.min(dist,sela-40);
+      if(d!==D&&sela<130&&st.v<.1&&a.v<.1){a.hdg=(a.hdg||0)+dt;if(a.hdg>8){a.hdg=0;a.on=false;a.cd=60;a.cars.forEach(c=>c.visible=false);say("📻 PPKA: KRL lawan arah dialihkan, silakan lanjut pelan-pelan",5);return}}else a.hdg=0}}
   const prev=a.s;a.v=Math.max(0,Math.min(a.hati?11:21,a.v+.6*dt,Math.sqrt(Math.max(0,dist))));
   if(a.v<.6&&dist>1)a.v=.6;
   if(dist<.5)a.v=0;
@@ -1817,7 +1889,7 @@ function begin(){
   DEST=trip.air&&D>0?"BANDARA SOETTA":D>0?"JAKARTA KOTA":"BOGOR";
   const off=trip.dep===undefined?0:trip.air?((D>0?BOFF:BUP)[from]||0):D>0?OFF[from]:OFF[trip.from??N]-OFF[from];
   const tv=$("time").value,hour=trip.dep!==undefined?(trip.dep+off)/60:tv==="wib"?(new Date().getUTCHours()+7)%24+new Date().getUTCMinutes()/60:+tv;
-  st={s:s0,v:0,notch:0,emg:false,cam:0,next:nextStop(from,D,trip.air),door:0,score:0,t:0,sigWait:0,sigGreen:true,sigPassed:false,over:0,run:true,hinted:{},horned:{},k,hour,trip};
+  st={s:s0,v:0,notch:0,emg:false,cam:0,next:nextStop(from,D,trip.air),door:0,score:0,t:0,sigWait:0,sigGreen:true,sigPassed:false,over:0,run:true,hinted:{},horned:{},k,hour,trip,awal:UT(X0),jalur:UT(X0),jejak:[],pilih:null};
   setupSemboyan(from,!!trip.air);st.need35={i:from};
   crowd.forEach(p=>p.forEach(q=>{q.visible=true;if(q.userData.x===undefined)q.userData.x=q.position.x;q.position.x=D>0?q.userData.x:OTHER-q.userData.x;q.position.y=D>0?1.05:.85}));
   setTime(hour);initAudio();$("cover").style.display="none";$("strip").style.display="block";camView();
@@ -1841,6 +1913,7 @@ function finish(){st.run=false;mbKeluar();
   $("res").innerHTML="<h2>Tiba di "+(D>0?stations[lastSt(st.trip.air)].n:"Bogor")+"</h2>Skor <b>"+st.score+"</b> · terbaik "+Math.max(best,st.score)+" · "+Math.floor(st.t/60)+" menit";
   $("res").innerHTML=tr($("res").innerHTML);halaman("pHome");$("cover").style.display="flex"}
 function notch(n){setNotch(st.notch+n)}
+$("wsl").onclick=aturWesel;addEventListener("keydown",e=>{if(st.run&&e.key.toLowerCase()==="v")aturWesel()});
 function camView(){resetView();$("cam").textContent="🎥 "+tr(CAMS[st.cam])}
 const cam=()=>{if(st.run){st.cam=(st.cam+1)%4;camView()}};
 // ===== pengaturan & bahasa =====
@@ -1907,7 +1980,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=30;
+const VERSI=31;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
@@ -1982,7 +2055,8 @@ function step(dt){
   st.v=Math.max(0,st.v+a*dt);
   if(st.door>0){st.v=0;st.door-=dt;crowd[st.next].forEach((p,i)=>{if(st.door<5.8-i*.06){p.position.x-=2*dt*D;if(D>0?p.position.x<2.1:p.position.x>-6.7)p.visible=false}});
     if(st.door<=0){st.door=0;tone(988,.25,0);tone(988,.25,.35);desis(.8,2400,.15,.7);ketuk(1.5,.3);const i=st.next;depart();if(st.run)st.need35={i}}}
-  const prev=st.s;st.s=Math.max(20,Math.min(END,st.s+D*st.v*dt));
+  const prev=st.s;st.s=Math.max(20,Math.min(END,st.s+D*st.v*dt));lewatWesel(prev);
+  if(bahayaDepan()){if(!st.emg)say("⛔ Ada kereta di jalur ini! Rem darurat",4);st.emg=true;st.notch=0}
   if(st.v*3.6>(st.hati&&st.t-st.hatiT<25?limitAt(st.s):semLimit(st.s))+3){st.over+=dt;if(st.over>3){st.over=0;add(-25,"Melebihi batas kecepatan")}}else st.over=0;
   if(D>0&&!st.sigGreen&&st.s<SIG&&SIG-st.s<120&&st.v<.1){st.sigWait+=dt;if(st.sigWait>6){st.sigGreen=true;add(100,"Jalur masuk Manggarai aman, sinyal hijau")}}
   if(!st.sigGreen&&prev<SIG&&st.s>=SIG){st.sigGreen=true;add(-300,"Melanggar sinyal merah!")}
@@ -1996,7 +2070,7 @@ function draw(){
   const lo=Math.floor((s-(D>0?450:farView))/CH),hi=Math.floor((s+(D>0?farView:450))/CH);
   for(let n=lo;n<=hi;n++)if(!lazy[n]){const g=new THREE.Group();gen(n);flush(g);scene.add(g);lazy[n]=g}
   for(const k in lazy)if(+k<lo-1||+k>hi+1){lazy[k].children.forEach(m=>{m.dispose&&m.dispose();m.geometry.dispose()});scene.remove(lazy[k]);delete lazy[k]}
-  if(mine){place(mine,s,X0,D,st.trip.air);ai.forEach(a=>{if(a.on)place(a.cars,a.s,0,a.dir,a.air)});drawKJ();stepLow();mbGambar()}
+  if(mine){place(mine,s,X0,D,st.trip.air,fxKu);ai.forEach(a=>{if(a.on)place(a.cars,a.s,0,a.dir,a.air)});drawKJ();stepLow();mbGambar()}
   gates.forEach(g=>{const d=(g.s-s)*D,to=(d<230&&d>-190)||[...ai,...mbKereta()].some(a=>a.on&&(g.s-a.s)*a.dir<230&&(g.s-a.s)*a.dir>-230)?0:g.side*1.4;g.piv.rotation.x+=(to-g.piv.rotation.x)*.06});
   drawSem();
   const inCab=st.cam==1,inPax=st.cam==2;
@@ -2010,11 +2084,11 @@ function draw(){
     const laju=Math.min(1,st.v/18),jt=x=>{const m=((x%25)+25)%25;return m<1.2?Math.sin(m/1.2*Math.PI):0};
     eye.y+=laju*(Math.sin(st.s*2.3)*.004+Math.sin(st.s*.9)*.005+(jt(st.s)+jt(st.s-2.1))*.011);eye.x+=laju*Math.sin(st.s*.31)*.014;
     camera.position.copy(car.localToWorld(eye.clone()));camera.lookAt(car.localToWorld(eye.add(d)));camera.rotateZ(laju*Math.sin(st.s*.17)*.006);camera.fov=Math.min(95,70*view.zoom)}
-  else{const air=st.trip&&st.trip.air,t=routeP(s-D*(st.cam==3?30:12),D,air,2.5),r=(st.cam==3?17:30)*view.zoom,a=(st.cam==3?.55:-.5)+view.yaw-yaw(s)+(D<0?Math.PI:0),h=(st.cam==3?.08:.17)+view.pitch;
+  else{const air=st.trip&&st.trip.air,t=(m=>{const[x,y]=fxKu(m);return new THREE.Vector3(cx(m)+x,y+2.5,-m)})(s-D*(st.cam==3?30:12)),r=(st.cam==3?17:30)*view.zoom,a=(st.cam==3?.55:-.5)+view.yaw-yaw(s)+(D<0?Math.PI:0),h=(st.cam==3?.08:.17)+view.pitch;
     camera.position.set(t.x+Math.sin(a)*Math.cos(h)*r,Math.max(t.y-1.5,t.y+Math.sin(h)*r),t.z+Math.cos(a)*Math.cos(h)*r);camera.lookAt(t);camera.fov=65}
   camera.near=inCab||inPax?.08:.4;camera.updateProjectionMatrix();
   city.visible=s>L("Duren Kalibata")-800;clouds.position.z=-s;clouds.position.x=cx(s);
-  headL.position.copy(routeP(s+8*D,D,st.trip&&st.trip.air,2.5));
+  {const m=s+8*D,[x,y]=fxKu(m);headL.position.set(cx(m)+x,y+2.5,-m)}
   
   sky.position.copy(camera.position);camera.getWorldDirection(sun.target.position).multiplyScalar(35).add(camera.position);sun.target.position.y=Math.max(0,camera.position.y-6);
   {const e=sun.shadow.camera.right,t=2*e/sun.shadow.mapSize.x,p=sun.target.position;p.x=Math.round(p.x/t)*t;p.z=Math.round(p.z/t)*t;sun.position.copy(p).addScaledVector(arahCahaya,110)}
@@ -2046,6 +2120,8 @@ function hud(){
   const list=[];for(let n=i;n>=0&&n<=lastSt(st.trip&&st.trip.air)&&list.length<4;n=nextStop(n,D,st.trip&&st.trip.air))list.push(n==i?"<b>● "+stations[n].n+"</b>":"○ "+stations[n].n);$("strip").innerHTML=list.join("<br>");
   panelSinyal(s,lim,nl);
   $("info").innerHTML="<b>"+T.n+"</b><br>"+(d>=0?"Jarak "+d+" m":"Lewat "+(-d)+" m")+" · Arah "+(D>0?"JAKK":"BOO")+"<br>Berhenti di SF"+MYN+" · Skor "+st.score+"<br>"+String(Math.floor((st.hour+(st.t||0)/3600)%24)).padStart(2,"0")+":"+String(Math.floor((st.hour*60+(st.t||0)/60)%60)).padStart(2,"0")+" WIB"+(due!==null?" · jadwal "+hm(due):"")+(x?"<br>⚠️ Perlintasan "+Math.round((x-s)*D)+" m":"");
+  {const w=weselDepan(),b=$("wsl"),j=w?Math.round((w.p-s)*D):0;b.hidden=!!(st.trip&&st.trip.air);
+    b.textContent=w&&j<900?"🔀 "+teksWesel(w)+" · "+j+" m":"🔀 Wesel";b.style.borderColor=w&&w.w&&j<900?"#f59e0b":""}
   gambarTuas();document.body.classList.toggle("kabin",st.cam==1);$("fps").value&&($("info").innerHTML+=" · "+Math.round(1/rata)+" fps");
 }
 setTime(12);terapkan();bahasa();
@@ -2096,6 +2172,7 @@ function mbPaket(h,p){
   if(q&&(q.k!==m.k||q.d!==m.d||q.nama!==nama)){mbHapus(id,true);q=null}
   if(!q){if(MB.peers.size>=8)return;const lama=DEST;DEST=m.d>0?"JAKARTA KOTA":"BOGOR";
     q={k:m.k,d:m.d,nama,s:m.s,h:m.h,cars:buildTrain(m.k,SF[m.k]),label:mbLabel(nama),n:SF[m.k]};DEST=lama;MB.peers.set(id,q);say("👥 "+nama+" bergabung ("+TR[m.k].n+")",3)}
+  {const awal=LAJUR[m.l]||UT(m.d>0?0:OTHER),jejak=(Array.isArray(m.j)?m.j:[]).slice(0,5).map(i=>WSL[i]).filter(Boolean),d=m.d;q.fx=t=>[xJalur(t,awal,jejak,d),cy(t)]}
   q.sr=m.s;q.v=m.v;q.t=performance.now();q.panto=m.p!==0;q.pintu=m.o===1;
   if(q.h!==m.h){q.h=m.h;if(st.run&&Math.abs(q.s-st.s)<500)klakson()}
 }
@@ -2104,15 +2181,16 @@ function mbLabel(nama){const c=document.createElement("canvas");c.width=512;c.he
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,fog:false}));s.renderOrder=999;scene.add(s);return s}
 function mbHapus(id,diam){const q=MB.peers.get(id);if(!q)return;q.cars.forEach(c=>scene.remove(c));scene.remove(q.label);q.label.material.map.dispose();q.label.material.dispose();MB.peers.delete(id);if(!diam&&st.run)say("👥 "+q.nama+" keluar",2)}
 // kereta yang menumpuk di petak rel yang sama dengan kereta kita tidak digambar (hanya namanya)
-const mbTumpuk=q=>q.d===D&&(q.s-st.s)*D<MYN*20.1+4&&(st.s-q.s)*D<q.n*20.1+4;
-const mbKereta=()=>[...MB.peers.values()].filter(q=>!mbTumpuk(q)).map(q=>({s:q.s,dir:q.d,air:false,len:q.n*20.1,on:true,a:null}));
+const mbTumpuk=q=>{const a=[q.s,q.s-q.d*q.n*20.1].sort((x,y)=>x-y),b=[st.s,st.s-D*MYN*20.1].sort((x,y)=>x-y),m=(Math.max(a[0],b[0])+Math.min(a[1],b[1]))/2;
+  return a[0]<b[1]+4&&b[0]<a[1]+4&&Math.abs(q.fx(m)[0]-xKu(m))<2};
+const mbKereta=()=>[...MB.peers.values()].filter(q=>!mbTumpuk(q)).map(q=>({s:q.s,dir:arahRel(q.fx(q.s)[0])===q.d?q.d:0,air:false,len:q.n*20.1,on:true,a:null}));
 function mbGambar(){
   if(!MB.peers.size)return;const kini=performance.now();
   const urut=[...MB.peers.values()].sort((a,b)=>Math.abs(a.s-st.s)-Math.abs(b.s-st.s));
   urut.forEach((q,i)=>{const est=q.sr+q.d*q.v*Math.min(1.5,(kini-q.t)/1000);q.s+=Math.abs(est-q.s)>80?est-q.s:(est-q.s)*.15;
-    place(q.cars,q.s,0,q.d,false);const sembunyi=i>=5||mbTumpuk(q);
+    place(q.cars,q.s,0,q.d,false,q.fx);const sembunyi=i>=5||mbTumpuk(q);
     q.cars.forEach(c=>{if(sembunyi)c.visible=false;const u=c.userData;if(u.panto)u.panto.scale.y=q.panto?1:.12;u.doors.forEach(d=>d.visible=q.pintu)});
-    const m=q.s-q.d*10,[x,y]=route(m,q.d,false),jauh=Math.abs(q.s-st.s);
+    const m=q.s-q.d*10,[x,y]=q.fx(m),jauh=Math.abs(q.s-st.s);
     q.label.position.set(cx(m)+x,y+(mbTumpuk(q)?9:6.6),-m);const w=Math.max(4,Math.min(90,jauh*.14));q.label.scale.set(w,w*.1875,1);q.label.visible=jauh<900})}
 function mbDaftar(){
   const e=$("mbList");e.hidden=!(MB.masuk&&st.run);if(e.hidden)return;
@@ -2122,7 +2200,7 @@ function mbDaftar(){
   e.textContent=baris.join("\n")}
 function mbDetak(){
   const kini=performance.now();for(const[id,q]of MB.peers)if(kini-q.t>7000)mbHapus(id);
-  if(MB.masuk&&st.trip){const pesan=mbEnc.encode(JSON.stringify({n:MB.nama,k:st.k,s:Math.max(0,+st.s.toFixed(1)),v:st.run?+st.v.toFixed(1):0,d:D,p:st.panto===false?0:1,o:st.door>0?1:0,h:MB.klakson}));
+  if(MB.masuk&&st.trip){const pesan=mbEnc.encode(JSON.stringify({n:MB.nama,k:st.k,s:Math.max(0,+st.s.toFixed(1)),v:st.run?+st.v.toFixed(1):0,d:D,p:st.panto===false?0:1,o:st.door>0?1:0,h:MB.klakson,l:st.awal.k,j:st.jejak.map(e=>e.id)}));
     mbKirim(0x30,[...mbStr(mbTopik(MB.id)),...pesan])}
   mbDaftar()}
 function mbMulai(){
