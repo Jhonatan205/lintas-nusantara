@@ -1596,6 +1596,23 @@ function interiors(k){
 }
 // ===== suara (semuanya disintesis Web Audio, bukan rekaman) =====
 let ac,SN=null;
+const JEDA_T=[["DIJEDA","Lanjutkan","Ulangi dinas","Menu utama","Jeda"],["PAUSED","Resume","Restart duty","Main menu","Pause"],["一時停止","再開","乗務をやり直す","メインメニュー","停止"],["ПАУЗА","Продолжить","Начать заново","Главное меню","Пауза"]];
+const bJeda=document.createElement("button"),mJeda=document.createElement("div");
+bJeda.id="bJeda";bJeda.style.cssText="position:fixed;top:8px;left:calc(50% + 62px);z-index:4;padding:8px 12px;font-size:12px";
+mJeda.id="mJeda";mJeda.style.cssText="position:fixed;inset:0;display:none;z-index:7;background:rgba(2,6,14,.72);align-items:center;justify-content:center;flex-direction:column;gap:10px;touch-action:none";
+mJeda.innerHTML="<b id='jdJudul' style='color:#fff;font-size:24px;margin-bottom:6px'></b>"+["jdLanjut","jdUlang","jdMenu"].map(i=>"<button id='"+i+"' style='width:230px;padding:13px;font-size:15px'></button>").join("");
+document.body.appendChild(bJeda);document.body.appendChild(mJeda);
+function labelJeda(){const t=JEDA_T[({id:0,en:1,ja:2,ru:3})[CFG.lang]||0];bJeda.textContent="⏸ "+t[4];["jdJudul","jdLanjut","jdUlang","jdMenu"].forEach((i,n)=>$(i).textContent=t[n])}
+function jeda(on){if(!st||!st.run)return;st.jeda=on;labelJeda();mJeda.style.display=on?"flex":"none";
+  try{if(on){if(ac)ac.suspend();if(window.speechSynthesis)speechSynthesis.cancel()}else if(ac)ac.resume()}catch(e){}}
+bJeda.addEventListener("click",()=>jeda(true));
+$("jdLanjut").addEventListener("click",()=>jeda(false));
+$("jdUlang").addEventListener("click",()=>{jeda(false);mbKeluar();begin()});
+$("jdMenu").addEventListener("click",()=>{jeda(false);st.run=false;mbKeluar();$("res").innerHTML="";halaman("pHome");$("cover").style.display="flex"});
+// selama dijeda tombol keyboard lain diabaikan
+addEventListener("keydown",e=>{if(!st||!st.run)return;if(e.key==="Escape"){jeda(!st.jeda);e.stopImmediatePropagation()}else if(st.jeda&&e.key!=="Tab"&&e.key!=="Enter")e.stopImmediatePropagation()},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)jeda(true)});
+setTimeout(labelJeda,0);
 function initAudio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();buatSuara()}ac.resume()}catch(e){}}
 function buatSuara(){
   const out=ac.createDynamicsCompressor();ac.master=ac.createGain();ac.master.gain.value=CFG.vol/100;out.connect(ac.master);ac.master.connect(ac.destination);
@@ -2021,7 +2038,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=40;
+const VERSI=41;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
@@ -2379,7 +2396,7 @@ function adaptif(dt){   // kalau di bawah ~35 fps, kecilkan resolusi sedikit dem
   const lama=turun;if(rata>(CFG.fps==="30"?1/24:1/35))turun=Math.max(.6,turun-.1);else if(rata<1/55)turun=Math.min(1,turun+.05);
   if(turun!==lama){R.setPixelRatio(pxDasar*turun);resize()}
   else if(turun<=.6&&rata>1/27&&CFG.fps!=="30"&&sun.castShadow)sun.castShadow=false}   // HP masih berat: matikan bayangan
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(CFG.fps==="30"&&dt<.03){last=now-dt*1000;requestAnimationFrame(loop);return}if(st.run)step(dt);draw();if(now-hudT>80){hudT=now;hud();terjemahHud();if(st.cam==1)dashT.needsUpdate=true}adaptif(dt);suara(dt);requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(CFG.fps==="30"&&dt<.03){last=now-dt*1000;requestAnimationFrame(loop);return}if(st.run&&!st.jeda)step(dt);draw();if(now-hudT>80){hudT=now;hud();terjemahHud();if(st.cam==1)dashT.needsUpdate=true}adaptif(dt);suara(dt);requestAnimationFrame(loop)}
 // ===== multiplayer: cukup nama, tanpa akun. Relay MQTT publik lewat WebSocket =====
 const MB_SERVER=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const MB={ws:null,aktif:false,masuk:false,id:"",nama:"",ruang:"umum",srv:0,peers:new Map(),klakson:0,buf:new Uint8Array(0),timer:[]};
