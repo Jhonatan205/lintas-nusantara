@@ -821,9 +821,21 @@ const crowd=[];
   for(const x of[-23.5,-36.5,-49.5,-62.5]){tangga(-148,x-1.1,1,5.6,-1);tangga(-112,x+1.1,1,5.6,1)}          // dasar -> penghubung
   tangga(-148,4.4,5.6,cy(M0-148)+1.05,-1);tangga(-112,-8.4,5.6,cy(M0-112)+1.05,1);                            // penghubung -> atas
   for(const x of[-15.9,12.8]){const g=q(-130);tembus(x,8.4,0,3,11,3,g);box(3.3,.3,3.3,0x6b7280,x,14,0,g);box(2.4,2.4,2.4,0xc9ced4,x,7,0,g)}   // lift
-  for(let d=-166;d<=-94;d+=24){const g=q(d);vault(g,-43.5,10.4,0,29,23.6,.24);for(const x of[-72.3,-15.6])box(.6,10.4,.6,0xdfe3e8,x,5.2,0,g);
-    box(.5,.5,23.6,0x1aa3a8,-72.3,10.4,0,g)}                    // atap besar lantai dasar, menyatu dengan hanggar atas
-  led("STASIUN MANGGARAI",-160,-43,9.6,16);
+  for(let d=-320;d<30;d+=10){const g=q(d+5),x0=-71,x1=-16.4,lb=x1-x0,mx=(x0+x1)/2;
+    box(lb,.45,10.05,0xb9b6ae,mx,9.15,0,g);box(lb,.08,10.05,0xe6e8ea,mx,8.89,0,g);            // atap/dek penuh
+    for(const x of[x0+.2,x1-.2])box(.4,1.1,10.05,0xc9c5bd,x,9.3,0,g);
+    for(const x of[-23.5,-36.5,-49.5,-62.5]){box(.45,9.1,.45,0xbcb8af,x,4.55,0,g);box(.35,.06,3.4,0xffffee,x+1.3,8.8,0,g)}
+    for(const x of[x0+.5,x1-.3])box(.7,9.1,.7,0xbcb8af,x,4.55,0,g);
+    // proyek jalur baru di atas: gelagar, pilar belum jadi, pagar proyek, material
+    for(const x of[-58,-50,-36,-28])box(1.5,.55,9.7,0x9d9a93,x,9.65,0,g);
+    for(const x of[x0+1,x1-1]){box(.12,1.1,9.6,0xf97316,x,10.6,0,g);box(.14,.2,9.6,0xf4f4f4,x,10.9,0,g)}
+    const k=(d+320)/10;
+    if(k%3==0)for(const x of[-66,-43,-21]){box(1.7,3.4,1.7,0xa8a49c,x,11.1,0,g);for(const a of[-.5,0,.5])for(const b of[-.5,.5])box(.07,1.5,.07,0x8a3b1e,x+a,13.5,b,g)}
+    if(k%5==2){for(let n=0;n<6;n++)box(.22,.18,8,0x6b4a3a,-54+n*.45,9.5+(n%2)*.2,0,g);box(3,1.4,4,0x2563eb,-20,10.1,0,g)}
+    if(k%7==4){for(let h=0;h<3;h++)for(const a of[-1.5,1.5])for(const b of[-2,2]){box(.1,1.8,.1,0xfacc15,-32+a,10.3+h*1.8,b,g);box(3,.08,.08,0xfacc15,-32,11.2+h*1.8,b,g)}}}
+  for(const d of[-230,-60]){const g=q(d),x=-47;box(1.3,30,1.3,0xf2b705,x,24,0,g);box(34,.8,.8,0xf2b705,x+11,39.4,0,g);box(4,2.4,2,0x555a60,x-8,39,0,g);box(.08,14,.08,0x222222,x+24,32,0,g);box(2.6,.4,1.2,0x9aa0a6,x+24,25,0,g);box(1.8,1.6,1.8,0xf2b705,x,39,1.2,g)}
+  for(const d of[-322,32]){const g=q(d),p=sign("PROYEK JALUR BARU MANGGARAI","#c2410c",18,2);p.position.set(-43.5,11.4,0);if(d>0)p.rotation.y=Math.PI;g.add(p)}                    // atap besar lantai dasar, menyatu dengan hanggar atas
+  led("STASIUN MANGGARAI",-160,-43,7.6,14);
   led("KRL BOGOR - LANTAI ATAS",-110,-30,8,8);led("KA BANDARA - LANTAI DASAR",-110,-55,8,8);
   for(let d=-240;d<=0;d+=24){const g=q(d);for(const x of[-17.2,12.8]){const w=new THREE.Mesh(boxG,glass);w.scale.set(.1,6.2,23);w.position.set(x>0?11.2:-15.6,cy(M0+d)+3.7,0);g.add(w);box(.3,.25,23.6,0xf4f6f8,x>0?11.2:-15.6,cy(M0+d)+6.9,0,g)}}
   for(const d of[-190,-90,-30]){led("JALUR 9-10  ARAH JAKK",d,4.3,cy(M0+d)+3.6,4.4);led("JALUR 11-12  ARAH BOO",d,-8.6,cy(M0+d)+3.6,4.4)}
@@ -1989,7 +2001,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=38;
+const VERSI=39;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
