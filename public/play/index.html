@@ -2054,7 +2054,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=42;
+const VERSI=43;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
@@ -2123,11 +2123,22 @@ const limitAt=s=>limits.reduce((a,l)=>s>=l[0]?l[1]:a,40);
 function step(dt){
   st.t+=dt;const t=TR[st.k];
   // tarikan penuh tetap sampai 40 km/jam, lalu turun (daya konstan)
-  let a=st.emg?-t.eb/3.6:st.notch>0?st.notch/5*t.acc/3.6*Math.min(1,11/st.v):st.notch/8*t.brk/3.6;
+  // v1: batas tarikan penuh, v2: mulai daerah karakteristik motor (km/jam)
+  const[v1,v2]=[[35,65],[40,65],[45,75],[45,75],[40,70]][st.k]||[40,70],kmh=st.v*3.6,
+    kurva=kmh<=v1?1:kmh<=v2?v1/kmh:v1*v2/(kmh*kmh);
+  const mau=st.emg?-t.eb/3.6:st.notch>0?st.notch/5*t.acc/3.6*kurva:st.notch/8*t.brk/3.6;
+  // laju perubahan (m/s³): traksi 0,6 · rem 0,8 · darurat 1,6; rem udara baru menggigit setelah jeda singkat
+  if(mau<0&&!st.emg&&(st.cmd||0)>=0)st.tunda=.35;
+  st.cmd=mau;st.ac=st.ac||0;
+  if(st.tunda>0){st.tunda-=dt}
+  const sasaran=st.tunda>0?Math.min(0,st.ac):mau,j=(st.emg?1.6:sasaran<st.ac&&sasaran<0?.8:.6)*dt;
+  st.ac+=Math.max(-j,Math.min(j,sasaran-st.ac));
+  if(st.v===0&&st.ac<0&&mau>=0)st.ac=0;
+  let a=st.ac;
   if(st.panto===false&&a>0)a=0;
   if(st.v>0)a-=.012+st.v*st.v*.00006;
   st.v=Math.max(0,st.v+a*dt);
-  if(st.door>0){st.v=0;st.door-=dt;crowd[st.next].forEach((p,i)=>{if(st.door<5.8-i*.06){p.position.x-=2*dt*D;if(D>0?p.position.x<2.1:p.position.x>-6.7)p.visible=false}});
+  if(st.door>0){st.v=0;st.ac=0;st.door-=dt;crowd[st.next].forEach((p,i)=>{if(st.door<5.8-i*.06){p.position.x-=2*dt*D;if(D>0?p.position.x<2.1:p.position.x>-6.7)p.visible=false}});
     if(st.door<=0){st.door=0;tone(988,.25,0);tone(988,.25,.35);desis(.8,2400,.15,.7);ketuk(1.5,.3);const i=st.next;depart();if(st.run)st.need35={i}}}
   if(st.belok&&D<0&&st.s+MYN*21<L("Tebet")+140)st.belok=false;
   const prev=st.s;st.s=Math.max(SLO,Math.min(SHI,st.s+D*st.v*dt));lewatWesel(prev);
