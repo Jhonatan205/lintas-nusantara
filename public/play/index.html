@@ -526,8 +526,8 @@ function tanjakan(g,t){
   if(t>MG+560&&(Math.abs(X-mainX(t,0))<.3||Math.abs(X-mainX(t,OTHER))<.3))return;
   const p=(key,c,ox,y,w,hh,l,z)=>put(key,boxG,M(c),t,cx(t)+X+ox+(z||0)*dx,y+(z||0)*dh,-(t+(z||0)),ry,w,hh,l,0,rx);
   p("yb",0x74685d,0,h+.05,3.2,.12,len);
-  for(const o of[-.55,.55]){p("foot",0x5a4336,o,h+.21,.15,.04,len);p("web",0x4a372d,o,h+.28,.05,.1,len);p("head",0xc9ced6,o,h+.35,.08,.05,len)}
-  for(let d=-1.67;d<2;d+=.667){p("yt",0x9d998f,0,h+.14,2.1,.12,.27,d);for(const o of[-.69,-.41,.41,.69])p("clip2",0x2b2622,o,h+.22,.09,.06,.14,d)}
+  for(const o of[-.5735,.5735]){p("foot",0x5a4336,o,h+.21,.15,.04,len);p("web",0x4a372d,o,h+.28,.05,.1,len);p("head",0xc9ced6,o,h+.35,.08,.05,len)}
+  for(let d=-1.67;d<2;d+=.667){p("yt",0x9d998f,0,h+.14,2.1,.12,.27,d);for(const o of[-.714,-.434,.434,.714])p("clip2",0x2b2622,o,h+.22,.09,.06,.14,d)}
   p("wire",0x222222,0,h+5.7,.03,.03,len);p("msg",0x222222,0,h+6.35,.026,.026,len);p("drop",0x333333,0,h+6.02,.014,.65,.014);
 }
 function dekTanjakan(t){   // struktur penopang tanjakan (timbunan lalu viaduk)
@@ -553,7 +553,7 @@ function weselGmb(g,t){
   // bantalan: menyatu (panjang) selama kedua jalur masih berimpit
   for(let u=Math.ceil(t/.667)*.667;u<t+4&&u<g.e;u+=.667){const x=X(u),d=D(u),ry=-yaw(u);
     if(d<.04)continue;
-    if(d<2.6){const xm=mainX(u,dkt(u));cube("wtie",0x8f8a7e,u,(x+xm)/2,cy(u)+.095,d+2.3,.145,.28,ry);for(const o of[-.69,-.41,.41,.69])cube("clip2",0x2b2622,u,x+o,cy(u)+.18,.09,.06,.14)}
+    if(d<2.6){const xm=mainX(u,dkt(u));cube("wtie",0x8f8a7e,u,(x+xm)/2,cy(u)+.095,d+2.3,.145,.28,ry);for(const o of[-.714,-.434,.434,.714])cube("clip2",0x2b2622,u,x+o,cy(u)+.18,.09,.06,.14)}
     else cube("tie",0xa9a59c,u,x,cy(u)+.09,2.1,.14,.27,ry-Math.atan((X(u+1)-X(u-1))/2))}
   if(m==null)return;
   g.h=g.h||{};weselHias(t,X,u=>mainX(u,m),g.a,g.b,g.x1===m?g.a+3:g.b-3,g.h);
@@ -571,7 +571,7 @@ function yard(A,B){
       if(g.up&&(Math.abs(X-mainX(t,0))<.3||Math.abs(X-mainX(t,OTHER))<.3))continue;
       cube("yb",0x74685d,t,X,h+(g.up?.03:.04),3.2,.12,len,ry);
       for(const r of[-.5735,.5735]){cube("foot",0x5a4336,t,X+r,h+.21,.15,.04,len,ry);cube("web",0x4a372d,t,X+r,h+.28,.05,.1,len,ry);cube("head",0xc9ced6,t,X+r,h+.35,.08,.05,len,ry)}
-      for(let d=-1.67;d<2;d+=.667){cube("yt",0x9d998f,t+d,X+d*dx,h+.14,2.1,.12,.27,ry);for(const o of[-.69,-.41,.41,.69])cube("clip2",0x2b2622,t+d,X+d*dx+o,h+.22,.09,.06,.14)}
+      for(let d=-1.67;d<2;d+=.667){cube("yt",0x9d998f,t+d,X+d*dx,h+.14,2.1,.12,.27,ry);for(const o of[-.714,-.434,.434,.714])cube("clip2",0x2b2622,t+d,X+d*dx+o,h+.22,.09,.06,.14)}
       katenari(t,u=>x(u),u=>g.up||g.rata?cy(u):g.m?cy(u)*(1-smooth((u-g.a)/(g.b-g.a)))-.45*smooth((u-g.a)/(g.b-g.a)):-.45);
     }}
   for(let t=A+2;t<B;t+=4){if(t<TB+60||t>ME+200)continue;const w=t>MG-930;cube("ker",0x857d73,t,w?-36:-24,-.575,w?200:80,.05,4.1)
@@ -605,7 +605,7 @@ function yard(A,B){
   if(t>=MG-20&&t<MG-16)for(const x of BY){cube("badug",0xf2c200,t,x,.05,2.2,.9,.6);cube("badr",0xc0202a,t,x,.55,.3,.3,.3)}
   if(t>=MG-140&&t<MG-136||t>=MG-64&&t<MG-60){cube("crane",0xf2c200,t,-100,7.6,56,.6,.8);for(const x of[-92,-116]){cube("hoist",0x333333,t,x,7.1,1.2,.5,1.2);cube("cable",0x222222,t,x,6,.08,1.9,.08)}}
   if(t>=MG-148&&t<MG-128){cube("body",0xd9dde2,t,-116,3.8,2.9,2.6,4.1);cube("bstripe",0xd6202a,t,-116,3.2,2.95,.4,4.1);cube("bwin",0x18263a,t,-116,4.3,2.95,.7,2.6)}
-  if(t>=MG-108&&t<MG-104)for(const x of[-116,-124])for(const d of[-1.2,1.2]){cube("bog",0x26282b,t,x+d*.55,.12,.3,.45,3);cube("bwh",0x6b7075,t,x,.07,2,.35,.35)}
+  if(t>=MG-108&&t<MG-104)for(const x of[-116,-124])for(const d of[-1.2,1.2]){cube("bog",0x26282b,t,x+d*.5735,.12,.3,.45,3);cube("bwh",0x6b7075,t,x,.07,2,.35,.35)}
   // Menara Air Manggarai: persegi 8x8 m, tinggi 18 m, bata merah, atap genteng limas, tangga besi di sisi barat
   if(t>=MG-262&&t<MG-258&&!0){const X=-128;cube("twb",0xa3452f,t,X,4.5,8,9.2,8);cube("twm",0x8c3a28,t,X,9.2,8.5,.4,8.5);
     for(const e of[-3,0,3])cube("twp",0x8c3a28,t,X+e,11,1,3.4,8.2);cube("twt",0xa3452f,t,X,14.4,8,3.6,8);cube("twm",0x8c3a28,t,X,16.3,8.6,.4,8.6);
@@ -651,7 +651,7 @@ function cabang(A,B){
     const dt=t2-t,dx=x2-x,len=Math.hypot(dt,dx);if(len<.05)continue;const ry=-yaw(m)+Math.atan2(dx,-dt),X=(x+x2)/2,H=(h+h2)/2,nx=dt/len,nt=-dx/len;
     cube("yb",0x74685d,m,X,H+.03,3.2,.12,len+.3,ry);
     for(const r of[-.5735,.5735]){cube("foot",0x5a4336,m+r*nt,X+r*nx,H+.21,.15,.04,len+.15,ry);cube("web",0x4a372d,m+r*nt,X+r*nx,H+.28,.05,.1,len+.15,ry);cube("head",0xc9ced6,m+r*nt,X+r*nx,H+.35,.08,.05,len+.15,ry)}
-    for(let j=0,nj=Math.max(1,Math.round(len/.667));j<nj;j++){const u=(j+.5)/nj;cube("yt",0x9d998f,t+dt*u,x+dx*u,H+.14,2.1,.12,.27,ry);for(const o of[-.69,-.41,.41,.69])cube("clip2",0x2b2622,t+dt*u+o*nt,x+dx*u+o*nx,H+.22,.09,.06,.14,ry)}
+    for(let j=0,nj=Math.max(1,Math.round(len/.667));j<nj;j++){const u=(j+.5)/nj;cube("yt",0x9d998f,t+dt*u,x+dx*u,H+.14,2.1,.12,.27,ry);for(const o of[-.714,-.434,.434,.714])cube("clip2",0x2b2622,t+dt*u+o*nt,x+dx*u+o*nx,H+.22,.09,.06,.14,ry)}
     cube("wire",0x222222,m,X,H+5.7,.03,.03,len+.1,ry);cube("msg",0x222222,m,X,H+6.35,.026,.026,len+.1,ry);cube("drop",0x333333,m,X,H+6.02,.014,.65,.014,ry);
         if(H>.15&&H<=1.5)cube("girder",0x857d73,m,X,(H-.6)/2,4.6,H+.6,len+.4,ry); // timbunan tanjakan
         if(H>1.5){cube("girder",0xaaa79f,m,X,H-.55,4.6,.9,len+.4,ry);if(i%8==0&&!CAB.some(R=>R!==Q&&R.some(p=>p[2]<H-2&&Math.hypot(p[0]-m,p[1]-X)<3.6)))cube("pil",0xbcb8af,m,X,H/2-.8,1.4,H-.6,1.4,ry)}
@@ -692,9 +692,9 @@ if(A<END+60)for(let s=A;s<B&&s<=L("Jakarta Kota")+2;s+=4){
   const h=cy(s);
   {const a=mainX(s,0),b=mainX(s,OTHER);put("bal",balG,balM,s,cx(s)+(a+b)/2,h-.14,-s,-yaw(s),a-b+5.4,.3,4.1)}split(s,h);
   for(const o of[mainX(s,0)+2.15,mainX(s,OTHER)-2.15]){if([-2,0,2].some(d=>SEG.some(g=>s+d>=g.a&&s+d<=g.e&&Math.abs(segX(g,s+d)-o)<1.75)))continue;cube("kabel",0xb5b1a8,s,o,h+.06,.34,.16,4.1);if(s%2==0)cube("kabel2",0x7d7a73,s,o,h+.15,.36,.02,.06)}
-  if(((s%24)+24)%24<4)for(const c of[0,OTHER])for(const o of[-.55,.55]){cube("joint",0x3d3029,s,mainX(s,c)+o,h+.26,.1,.1,.55);for(const d of[-.18,-.06,.06,.18])cube("baut",0x1d1a18,s+d,mainX(s+d,c)+o,h+.26,.13,.035,.035)}
-  for(const c of[0,OTHER])for(const o of[-.55,.55]){const X=mainX(s,c)+o,ry=-yaw(s)-miring(s,c),len=4*Math.hypot(1,Math.tan(miring(s,c)))+.1;cube("foot",0x5a4336,s,X,h+.18,.15,.04,len,ry);cube("web",0x4a372d,s,X,h+.25,.05,.1,len,ry);cube("head",0xc9ced6,s,X,h+.32,.08,.05,len,ry)}
-  for(let x=-1.67;x<2;x+=.667){const t=s+x;for(const c of[0,OTHER]){const X=mainX(t,c);cube("tie",0xa9a59c,t,X,cy(t)+.09,2.1,.14,.27);for(const o of[-.69,-.41,.41,.69])cube("clip",0x2b2622,t,X+o,cy(t)+.18,.09,.06,.14)}}
+  if(((s%24)+24)%24<4)for(const c of[0,OTHER])for(const o of[-.5735,.5735]){cube("joint",0x3d3029,s,mainX(s,c)+o,h+.26,.1,.1,.55);for(const d of[-.18,-.06,.06,.18])cube("baut",0x1d1a18,s+d,mainX(s+d,c)+o,h+.26,.13,.035,.035)}
+  for(const c of[0,OTHER])for(const o of[-.5735,.5735]){const X=mainX(s,c)+o,ry=-yaw(s)-miring(s,c),len=4*Math.hypot(1,Math.tan(miring(s,c)))+.1;cube("foot",0x5a4336,s,X,h+.18,.15,.04,len,ry);cube("web",0x4a372d,s,X,h+.25,.05,.1,len,ry);cube("head",0xc9ced6,s,X,h+.32,.08,.05,len,ry)}
+  for(let x=-1.67;x<2;x+=.667){const t=s+x;for(const c of[0,OTHER]){const X=mainX(t,c);cube("tie",0xa9a59c,t,X,cy(t)+.09,2.1,.14,.27);for(const o of[-.714,-.434,.434,.714])cube("clip",0x2b2622,t,X+o,cy(t)+.18,.09,.06,.14)}}
   for(const c of[0,OTHER])katenari(s,c);
   for(const w of WSL)if(w.silang&&s+2>w.a&&s-2<w.b){silangRel(w,s-2);if(s>=w.a&&s<w.b)katenari(s,t=>w.dari.c+(w.ke.c-w.dari.c)*smooth((t-w.a)/(w.b-w.a)))}
   for(const g of LEBAR)if(!g.ujung&&!g.pulau)for(const c of[0,OTHER])for(const[a,b,tp,id]of[[g.s-400,g.s-270,g.s-397,"h1"],[g.s+20,g.s+150,g.s+147,"h2"]])if(s+2>a&&s-2<b)weselHias(s-2,t=>mainX(t,c),()=>c,a,b,tp,g[id+c]||(g[id+c]={}));
@@ -1210,7 +1210,7 @@ function tabung(r,len,col,x,y,z,par){const m=new THREE.Mesh(tabungG,M(col));m.sc
 const trainM={},sisiM={};
 const ser_=k=>[1,2,0,3,4][k];
 function buildTrain(k,n){
-  const M_=trainM[k+DEST+CFG.gfx]||(trainM[k+DEST+CFG.gfx]=(()=>{const mk=(d,l)=>CFG.gfx==="low"||RINGAN?new THREE.MeshLambertMaterial({map:sideTex(k,d,l)}):new THREE.MeshStandardMaterial({map:sideTex(k,d,l),metalness:.3,roughness:.4,envMapIntensity:.7}),S=sisiM[k+CFG.gfx]||(sisiM[k+CFG.gfx]=[mk(1,false),mk(-1,false),mk(1,true),mk(-1,true)]),mid=[S[0],S[1]],front=[S[2],S[3]],tail=[S[3],S[2]],face=new THREE.MeshLambertMaterial({map:faceTex(k)});return{mid,front,tail,face}})()),{mid,front,tail,face}=M_,roof=M(0xaeb4ba),end=M(0x70767d);
+  const M_=trainM[k+DEST+CFG.gfx]||(trainM[k+DEST+CFG.gfx]=(()=>{const mk=(d,l)=>CFG.gfx==="low"||RINGAN?new THREE.MeshLambertMaterial({map:sideTex(k,d,l)}):new THREE.MeshStandardMaterial({map:sideTex(k,d,l),metalness:.3,roughness:.4,envMapIntensity:.7}),S=sisiM[k+CFG.gfx]||(sisiM[k+CFG.gfx]=[mk(1,false),mk(-1,false),mk(1,true),mk(-1,true)]),mid=[S[0],S[1]],front=[S[2],S[3]],tail=[S[3],S[2]],ft=faceTex(k),face=new THREE.MeshLambertMaterial({map:ft,emissive:0xffffff,emissiveMap:ft,emissiveIntensity:.42});return{mid,front,tail,face}})()),{mid,front,tail,face}=M_,roof=M(0xaeb4ba),end=M(0x70767d);
   const cars=[];
   for(let i=0;i<n;i++){const root=new THREE.Group(),c=new THREE.Group(),first=i==0,last=i==n-1;root.add(c);root.userData={ext:c,doors:[]};
     const ser=[1,2,0,3,4][k],rk=[.46,.03,.08,.22,.45][ser],cem=[.55,.06,.05,.3,.5][ser],dg=[.16,0,0,.06,.1][ser],body=new THREE.Mesh(bodiKRL(first?rk:0,last?rk:0,first?cem:0,last?cem:0,[first?dg:0,last?dg:0]),[...(first?front:last?tail:mid),roof,end,last?face:end,first?face:end]);body.castShadow=body.receiveShadow=true;const sx=[3,2.8,2.87,3,2.95][ser]/2.95;body.scale.x=sx; // lebar asli
@@ -1324,15 +1324,15 @@ function bahayaDepan(){
 // jantung wesel, rel sayap, rel paksa, dan penggerak wesel; fx = rel belok, fm = rel lurus
 function weselHias(t,fx,fm,a,b,tp,simpan){
   const D_=u=>Math.abs(fx(u)-fm(u));
-  if(simpan.tf===undefined){simpan.tf=-1;for(let u=a;u<b;u+=.25)if((D_(u)-1.1)*(D_(u+.25)-1.1)<=0){simpan.tf=u;break}}
+  if(simpan.tf===undefined){simpan.tf=-1;for(let u=a;u<b;u+=.25)if((D_(u)-1.147)*(D_(u+.25)-1.147)<=0){simpan.tf=u;break}}
   const tf=simpan.tf,sgn=u=>Math.sign(fx(u)-fm(u))||1,maju=tp<(a+b)/2?1:-1;
-  if(tf>=t&&tf<t+4){const sg=sgn(tf),xm=fm(tf),px=xm+sg*.55,al=Math.atan((fx(tf+1)-fx(tf-1))/2),am=Math.atan((fm(tf+1)-fm(tf-1))/2);
+  if(tf>=t&&tf<t+4){const sg=sgn(tf),xm=fm(tf),px=xm+sg*.5735,al=Math.atan((fx(tf+1)-fx(tf-1))/2),am=Math.atan((fm(tf+1)-fm(tf-1))/2);
     cube("jantung",0x55504a,tf,px,cy(tf)+.335,.2,.06,2.2,-yaw(tf)-(al+am)/2);
     for(const e of[-1,1])cube("sayap",0xb9bec6,tf-maju*1.7,px+e*.16,cy(tf)+.33,.07,.07,1.6,-yaw(tf)+e*.07*maju);
-    cube("paksa",0x8d939c,tf,xm-sg*.55+sg*.13,cy(tf)+.34,.07,.08,4.4,-yaw(tf)-am);
-    cube("paksa",0x8d939c,tf,fx(tf)+sg*.55-sg*.13,cy(tf)+.34,.07,.08,4.4,-yaw(tf)-al)}
+    cube("paksa",0x8d939c,tf,xm-sg*.5735+sg*.13,cy(tf)+.34,.07,.08,4.4,-yaw(tf)-am);
+    cube("paksa",0x8d939c,tf,fx(tf)+sg*.5735-sg*.13,cy(tf)+.34,.07,.08,4.4,-yaw(tf)-al)}
   if(tp>=t&&tp<t+4){const sg=sgn(tp+maju*30),xm=fm(tp),px=xm+sg*1.85,ry=-yaw(tp);
-    cube("wpanjang",0x8f8a7e,tp,xm+sg*.55,cy(tp)+.1,3.2,.15,.3,ry);
+    cube("wpanjang",0x8f8a7e,tp,xm+sg*.5735,cy(tp)+.1,3.2,.15,.3,ry);
     cube("motor",0x3b4046,tp,px,cy(tp)+.3,.55,.28,1.15,ry);cube("motortutup",0xf2c200,tp,px,cy(tp)+.46,.45,.05,.95,ry);
     cube("batang",0x1d1a18,tp,(px+xm)/2,cy(tp)+.2,Math.abs(px-xm)+.9,.06,.08,ry);
     cube("lampuT",0x2b2f33,tp,px+sg*.3,cy(tp)+.6,.07,.6,.07,ry);cube("lampuW",0xf5f5f5,tp,px+sg*.3,cy(tp)+1,.26,.26,.26,ry)}
@@ -1346,7 +1346,7 @@ function silangRel(w,t){
       if(!lidah){cube("foot",0x5a4336,c,xm+r,cy(c)+.18,.15,.04,len,ry);cube("web",0x4a372d,c,xm+r,cy(c)+.25,.05,.1,len,ry)}
       cube("head",0xc9ced6,c,xm+r,cy(c)+.322,lidah?.045:.08,.05,len,ry)}}
   for(let u=Math.ceil(t/.667)*.667;u<t+4&&u<w.b;u+=.667){const x=X(u),d=D_(u);if(d<.04)continue;
-    cube("wtie",0x8f8a7e,u,(x+dekat(u))/2,cy(u)+.095,d+2.3,.145,.28,-yaw(u));for(const o of[-.69,-.41,.41,.69])cube("clip2",0x2b2622,u,x+o,cy(u)+.18,.09,.06,.14)}
+    cube("wtie",0x8f8a7e,u,(x+dekat(u))/2,cy(u)+.095,d+2.3,.145,.28,-yaw(u));for(const o of[-.714,-.434,.434,.714])cube("clip2",0x2b2622,u,x+o,cy(u)+.18,.09,.06,.14)}
   const mid=(w.a+w.b)/2;w.h1=w.h1||{};w.h2=w.h2||{};
   weselHias(t,X,()=>x1,w.a,mid,w.a+3,w.h1);weselHias(t,X,()=>x2,mid,w.b,w.b-3,w.h2);
 }
@@ -2091,7 +2091,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=45;
+const VERSI=47;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
