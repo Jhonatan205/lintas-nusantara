@@ -227,7 +227,9 @@ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const BLK_A=L("Jayakarta")+60,BLK_P=L("Jakarta Kota")-440-BLK_A,BLK_M=.42;
 const belok=s=>{const u=Math.max(0,Math.min(1,(s-BLK_A)/BLK_P));return-BLK_M*BLK_P/2*(u-Math.sin(2*Math.PI*u)/(2*Math.PI))};
 const miringBelok=s=>{const u=(s-BLK_A)/BLK_P;return u>0&&u<1?BLK_M*Math.sin(Math.PI*u)**2:0},rapat=s=>1/Math.hypot(1,miringBelok(s));
-const cx=s=>belok(s)+40*Math.sin(s/520)+14*Math.sin(s/233)+45*smooth((s-(L("Tebet")+60))/480);   // tikungan besar selepas Tebet
+let BMG=null,MGG=0;
+const cx=s=>{if(s<0&&BMG!==null){const u=Math.abs(s-BMG);if(u<1700){const M0=L("Manggarai"),k=1-smooth((u-950)/750);MGG=cx0(BMG)-cx0(M0)+32;return cx0(s)*(1-k)+(cx0(s-BMG+M0)-32+MGG)*k}}return cx0(s)};
+const cx0=s=>belok(s)+40*Math.sin(s/520)+14*Math.sin(s/233)+45*smooth((s-(L("Tebet")+60))/480);   // tikungan besar selepas Tebet
 const cy=s=>10*smooth((s-(L("Tebet")+150))/(L("Manggarai")-L("Tebet")-470))*(1-smooth((s-(L("Jayakarta")+250))/(L("Jakarta Kota")-L("Jayakarta")-600))); // jalur layang Manggarai - Jayakarta
 const yaw=s=>Math.atan((cx(s+1)-cx(s-1))/2);
 const P=(s,off,y)=>new THREE.Vector3(cx(s)+off,cy(s)+y,-s);
@@ -802,7 +804,7 @@ const crowd=[];
   const M0=L("Manggarai"),glass=new THREE.MeshLambertMaterial({color:0x6cc4d4,transparent:true,opacity:.55});
   const q=(d)=>{const g=at(M0+d),h=new THREE.Group();h.position.y=-cy(M0+d);g.add(h);return h};
   const led=(txt,d,x,y,w)=>{const g=q(d),p=sign(txt,"#05070a",w,w/6,"#ffb000");p.position.set(x,y,0);g.add(p);box(.1,.6,.1,0x333333,x,y+w/12+.3,0,g)};
-  for(const x of[-23.5,-36.5,-49.5,-62.5]){const pn=x==-36.5||x==-49.5?"PERON KA BANDARA":"PERON LANTAI BAWAH";led(pn,-200,x,3,3.4);led(pn,-60,x,3,3.4);
+  for(const x of[-23.5,-36.5,-49.5,-62.5]){const pn=x==-36.5?"PERON 6·7 LIN CIKARANG":x==-49.5?"PERON KA BANDARA":"PERON LANTAI BAWAH";led(pn,-200,x,3,3.4);led(pn,-60,x,3,3.4);
     for(let i=0;i<22;i++){const d=-270+i*12+(i%3)*2,g=q(d),c=[0xdc2626,0x2563eb,0x16a34a,0x111827,0xf1f5f9,0x7c3aed][i%6],X=x+(i%2?1.2:-1.1);
       box(.22,.75,.25,0x26324a,X,.9,0,g);box(.48,.65,.3,c,X,1.6,0,g);box(.3,.32,.3,0xb98260,X,2.1,0,g)}}
   // gedung terpadu: lantai dasar (peron) - lantai penghubung - lantai atas (peron KRL Bogor)
@@ -1276,7 +1278,7 @@ function placeLow(cars,s,x){cars.forEach((c,i)=>{const m=s-i*20.1;pose(c,m,t=>[c
 function muat(x,n,pusat){ // rentang posisi kepala terpanjang/terdekat yang muat di rel x
   const on=m=>SEG.some(q=>!q.up&&m>=q.a-1&&m<=q.e+1&&Math.abs(segX(q,m)-x)<.6),ok=s=>{for(let i=0;i<n;i++){const m=s-i*20.1;if(!on(m-9.5)||!on(m+9.5))return false}return true};
   let hasil=null,jarak=1e9,a=null;for(let s=pusat-800;s<=pusat+801;s+=2){if(s<=pusat+800&&ok(s)){if(a===null)a=s}else if(a!==null){const b=s-2,j=Math.max(0,a-pusat,pusat-b);if(j<jarak){jarak=j;hasil=[a,b]}a=null}}return hasil}
-function stepLow(){const M0=L("Manggarai");for(const t of lowT){const p=(st.t*t.v+t.o)%2,k=p<1?p:2-p;placeLow(t.cars,t.r[0]+smooth(k)*(t.r[1]-t.r[0]),t.x)}
+function stepLow(){stepMg();const M0=L("Manggarai");for(const t of lowT){const p=(st.t*t.v+t.o)%2,k=p<1?p:2-p;placeLow(t.cars,t.r[0]+smooth(k)*(t.r[1]-t.r[0]),t.x)}
   for(const t of parked)placeLow(t.cars,t.s,t.x)}
 function stepAIlama(dt){for(const a of ai){
   if(a.wait>0){a.wait-=dt;continue}
@@ -1886,7 +1888,7 @@ function begin(){
   terapkan();
   buangKAJJ();kjSudah={};if(mine)mine.forEach(c=>scene.remove(c));[...lowT,...parked].forEach(a=>a.cars.forEach(c=>scene.remove(c)));ai.forEach(a=>a.cars.forEach(c=>scene.remove(c)));
   mine=buildTrain(k,SF[k]);interiors(k);
-  DEST="JAKARTA KOTA";lowT=[[0,-19,.011,0],[1,-28,.009,.7],[3,-58,.012,1.2],[2,-67,.008,.4]].flatMap(([t,x,v,o])=>{const M0=L("Manggarai"),r=muat(x,SF[t],M0);return r?[{cars:buildTrain(t,SF[t]),x,v,o,r:[Math.max(r[0],M0-230),Math.min(r[1],M0+440)].map(p=>Math.max(r[0],Math.min(r[1],p)))}]:[]});
+  DEST="JAKARTA KOTA";lowT=[[0,-19,.011,0],[1,-28,.009,.7],[3,-58,.012,1.2],[2,-67,.008,.4],[1,-41,.01,1.4]].flatMap(([t,x,v,o])=>{const M0=L("Manggarai"),r=muat(x,SF[t],M0);DEST=x===-41||x===-28?"CIKARANG":"JAKARTA KOTA";return r?[{cars:buildTrain(t,SF[t]),x,v,o,r:[Math.max(r[0],M0-230),Math.min(r[1],M0+440)].map(p=>Math.max(r[0],Math.min(r[1],p)))}]:[]});
   parked=[[2,24,-480],[0,36,-480],[1,48,-480],[3,-84,-60],[2,-100,-60],[0,-76,-420],[1,-92,-400],[3,-108,-430],[2,-55,-800]].flatMap(([t,x,d])=>{const p=L("Manggarai")+d,r=muat(x,SF[t],p);return r?[{cars:buildTrain(t,SF[t]),x,s:Math.max(r[0],Math.min(r[1],p))}]:[]});
   DEST=trip.air&&D>0?"BANDARA SOETTA":D>0?"JAKARTA KOTA":"BOGOR";
   const s0=stopS(from,D);
@@ -1987,7 +1989,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=37;
+const VERSI=38;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
@@ -2162,6 +2164,9 @@ for(const n of["Bekasi Timur","Bekasi","Cakung","Manggarai","Tanah Abang","Duri"
   WSL.push({id:WSL.length,a:t.s+180,b:t.s+250,dari:UT(0),ke:UT(OTHER),nama:n,silang:true},{id:WSL.length+1,a:t.s+270,b:t.s+340,dari:UT(OTHER),ke:UT(0),nama:n,silang:true})}
 // peron pulau (jalur KRL direnggangkan) seperti aslinya
 const PULAU=["Bekasi Timur","Jatinegara","Cibitung","Cakung","Klender Baru","Buaran","Klender","Kranji","Rajawali","Matraman"];
+// Manggarai lintas Cikarang = komplek Manggarai yang sama dengan lin Bogor: jalur di 0 ↔ peron 6 (x -32), jalur seberang ↔ peron 7 (x -41)
+BMG=BIRU[iB("Manggarai")].s;
+LEBAR.push({s:BMG,e:0,w:4.4,ujung:false,pulau:true});
 BIRU.forEach(t=>{if(PULAU.includes(t.n))LEBAR.push({s:t.s,e:1.9,w:1.9,ujung:false,pulau:true})});
 // jalur tambahan stasiun: [dari s, sampai s, daftar x]
 const EKSTRA=[];
@@ -2187,6 +2192,7 @@ BIRU.forEach((t,i)=>{const e=EMPLASEMEN[t.n];if(!e)return;const lurus=(a,b,x)=>{
   // sambung jalur dwiganda sepanjang peron
   if(t.n==="Jatinegara")for(const x of[11,15.8])i===JNG?lurus(t.s,t.s+170,x):lurus(t.s-420,t.s,x);
   EKSTRA.push([t.s-420,t.s+170,e.xs,t.n==="Jatinegara"?14:t.n==="Bekasi"?(i<JNG?16:8):0,t.n==="Bekasi"?(i<JNG?10:18):0])});
+EKSTRA.push([BMG-960,BMG+960,[],105,100]);   // jauhkan rumah dari emplasemen Manggarai
 const ekstraAt=s=>EKSTRA.find(e=>s>=e[0]&&s<=e[1]);
 // jalur dwiganda (kereta jarak jauh) Jatinegara - Bekasi, di sisi timur
 {const rata=(a,b,x)=>{SEG.push({a,b:a,x1:x,x2:x,e:b,rata:true})};
@@ -2228,10 +2234,24 @@ function stasiunAngke(g,bx){
   for(let z=-22;z<=22;z+=4.4){box(11.15,2.5,2.6,0x35506a,x,2.2,z,g);box(11.2,1.9,3,0x4a4035,x,7.3,z,g);box(1.6,.12,3.6,[0xc0392b,0x2980b9,0x27ae60,0xf39c12][Math.abs(Math.round(z/4.4))%4],x-6.2,6,z,g)}
   box(11.3,.45,52.2,0x8d8578,x,4.8,0,g);
   const p=sign("STASIUN ANGKE","#0f2a6b",11,1.2);p.position.set(x-5.75,8.9,0);p.rotation.y=-Math.PI/2;g.add(p)}
+// salinan komplek Manggarai lin Bogor di lintas Cikarang, lengkap dengan KRL lin Bogor di jalur layang
+let MGB=null;
+function salinManggarai(){
+  const M0=L("Manggarai"),g=new THREE.Group();
+  for(let k=Math.floor((M0-900)/CH);k<=Math.floor((M0+900)/CH);k++)if(chunks[k]){const c=chunks[k].clone();c.visible=true;g.add(c)}
+  // rel, wesel, LAA, Balai Yasa & depo lintas Bogor dibuat per potongan saat dibutuhkan: bangun sekarang untuk salinannya
+  for(let n=Math.floor((M0-900)/CH);n<=Math.floor((M0+900)/CH);n++){const r=new THREE.Group();gen(n);flush(r);g.add(r)}
+  g.position.set(MGG,.44,-(BMG-M0));scene.add(g);
+  const lama=DEST,kereta=[[1,0,"JAKARTA KOTA",.016,.2],[0,OTHER,"BOGOR",.013,1.1]].map(([t,x,tujuan,v,o])=>{DEST=tujuan;return{cars:buildTrain(t,SF[t]),x:x+32,v,o,d:x?-1:1}});DEST=lama;
+  MGB={g,kereta}}
+function stepMg(){if(!MGB)return;const ada=LINTAS==="biru"&&Math.abs(st.s-BMG)<farView+900;MGB.g.visible=ada;
+  for(const k of MGB.kereta){const p=(st.t*k.v+k.o)%2,m=BMG+(k.d>0?-700+p*700:700-p*700)+k.cars.length*10*k.d;
+    k.cars.forEach((c,i)=>{const u=m-k.d*i*20.1;pose(c,u,q=>[cx(q)+k.x,10.45],k.d<0);c.visible=ada&&Math.abs(u-BMG)<900})}}
 function bangunBiru(){
   {const p=new THREE.PlaneGeometry(2400,96800),m=ground.material.clone();m.map=ground.material.map.clone();m.map.repeat.set(150,6000);m.map.needsUpdate=true;const q=new THREE.Mesh(p,m);q.receiveShadow=true;q.rotation.x=-Math.PI/2;q.position.set(0,-.6,-(BIRU0+47400));scene.add(q)}
   BR_PERLINTASAN.forEach(s=>pasangPalang(s));
   BIRU.forEach((t,i)=>{
+    if(t.n==="Manggarai"){const orang=[];BR_CROWD.push(orang);return}
     const n=t.n,y=cy(t.s),besar=/Cikarang|Bekasi$|Jatinegara|Manggarai|Tanah Abang|Kampung Bandan|Pasar Senen|Duri/.test(n),ddt=i<=JNG||i>=JNG2,pulau=PULAU.includes(n),em=EMPLASEMEN[n],pl=em?em.pl:pulau?[[-2.3,4.4,1.1]]:SIDE,banyak=pl.length>1&&!!em,ek=EKSTRA.find(e=>t.s-90>=e[0]&&t.s-90<=e[1]),xs=ek?ek[2]:[];
     const warna={"Manggarai":0x1aa3a8,"Sudirman":0x2f6fbf,"BNI City":0xe8762a,"Tanah Abang":0x8a5a3a,"Pasar Senen":0x2f6b4f,"Jatinegara":0xb91c1c}[n]||0x1f6fb5;
     for(let d=0;d<248;d+=8){const g=at(t.s-d-4),mid=d>8&&d<225;
@@ -2271,9 +2291,6 @@ function bangunBiru(){
       const p=sign("STASIUN "+n.toUpperCase(),"#0f2a6b",11,1.2);p.position.set(bx-4.1,besar?7:4.3,0);p.rotation.y=-Math.PI/2;g.add(p)}
     const jpo=(d,x1,x2,h)=>{if(xs.length){x1=Math.min(x1,Math.min(...xs)-3);x2=Math.max(x2,Math.max(...xs)+3)}const q=at(t.s-d);box(x2-x1,.4,9,0xd9dde2,(x1+x2)/2,h,0,q);box(x2-x1,.25,9.6,warna,(x1+x2)/2,h+3,0,q);for(const z of[-4.4,4.4])box(x2-x1,1.5,.1,0x7fb7c9,(x1+x2)/2,h+1,z,q);for(const x of[x1+.4,x2-.4])box(.5,h+3,.5,0x6b7280,x,(h+3)/2,0,q)};
     if(/Sudirman|Pasar Senen|Tambun|Rajawali/.test(n))jpo(170,-11.4,ddt?19:7,8.4);
-    if(n==="Manggarai"){ // peron bawah: jalur layang Red Line di atas
-      for(let d=-40;d<=300;d+=12){const q=at(t.s-d);box(30,1.2,12.1,0xaaa79f,-2.3,11,0,q);for(const x of[-17,12.4])box(.35,1.4,12.1,0xc9c5bd,x,12.2,0,q);if(d%24==8)for(const x of[-13.5,9]){box(1.6,10.4,1.6,0xbcb8af,x,5.2,0,q)}}
-      const q=at(t.s+45),p=sign("MANGGARAI · PERON 6 & 7","#0f2a6b",12,1.3);p.position.set(-2.3,9.4,0);q.add(p)}
     if(n==="Sudirman"||n==="BNI City")for(const[d,x,w,h]of[[40,-34,18,80],[130,36,16,64],[210,-30,14,52],[10,32,14,45]]){const q=at(t.s-d);box(w,h,w,0x8fb0c4,x,h/2,0,q);for(let k=3;k<h;k+=4)box(w+.15,1.2,w+.15,0x35506a,x,k,0,q)}
     if(n==="BNI City")for(let d=20;d<=228;d+=16){const q=at(t.s-d);vault(q,-2.3,6.6,0,9.6,16.1,.28)}
     if(n==="Tanah Abang"){for(const[d,x]of[[20,-37],[90,-40],[180,-36],[50,38],[140,40]]){const q=at(t.s-d);box(18,17,40,[0xe8d9b8,0xc98d6a,0xd8d4cc][d%3],x,8,0,q);for(let k=3;k<16;k+=3.5)box(18.1,.9,38,0x35506a,x,k,0,q)}
@@ -2293,7 +2310,7 @@ function bangunBiru(){
     for(const[g,dalam]of[[kanan,3.3],[kiri,-7.6]]){if(!g.length)continue;const luar=dalam>0?Math.max(...g)+2.4:Math.min(...g)-2.4;
       box(.28,7.8,.28,0x8d949b,luar,3.9,0,q);box(Math.abs(luar-dalam),.22,.22,0x8d949b,(luar+dalam)/2,7.4,0,q);for(const x of g)box(.06,.9,.06,0x555a60,x,6.95,0,q)}}
   // Banjir Kanal Barat di sisi rel Manggarai - Tanah Abang
-  for(let s=BIRU[iB("Manggarai")].s+320;s<BIRU[iB("Tanah Abang")].s-260;s+=40){const q=at(s);box(14,.06,40.4,0x5d7668,-27,-.52,0,q);for(const x of[-34.4,-19.6])box(.8,.9,40.4,0xaaa79f,x,-.2,0,q)}
+  for(let s=BIRU[iB("Manggarai")].s+980;s<BIRU[iB("Tanah Abang")].s-260;s+=40){const q=at(s);box(14,.06,40.4,0x5d7668,-27,-.52,0,q);for(const x of[-34.4,-19.6])box(.8,.9,40.4,0xaaa79f,x,-.2,0,q)}
   // jembatan baja Kali Bekasi & Banjir Kanal Timur
   for(const[s,nama]of[[BIRU[iB("Bekasi")].s-700,"KALI BEKASI"],[BIRU[iB("Klender Baru")].s-600,"BANJIR KANAL TIMUR"]]){const q=at(s);box(160,.06,34,0x6b6a4e,0,-.55,0,q);
     for(const x of[-8.2,5]){for(let z=-20;z<=20;z+=5){box(.3,4.4,.3,0x3f6b8a,x,2,z,q)}box(.35,.35,40.3,0x3f6b8a,x,4.2,0,q);box(.35,.5,40.3,0x3f6b8a,x,.1,0,q)}
@@ -2305,7 +2322,7 @@ function bangunBiru(){
 let LINTAS="red";
 let BR_JADI=false;
 function gantiLintas(biru){
-  if(biru&&!BR_JADI){BR_JADI=true;bangunBiru();gates.forEach(g=>g.piv.userData.dyn=true);BR_CROWD.forEach(p=>p.forEach(q=>{panggang(q);q.userData.dyn=true}));for(const k in chunks)if(+k<0)panggang(chunks[k])}
+  if(biru&&!BR_JADI){BR_JADI=true;bangunBiru();salinManggarai();gates.forEach(g=>g.piv.userData.dyn=true);BR_CROWD.forEach(p=>p.forEach(q=>{panggang(q);q.userData.dyn=true}));for(const k in chunks)if(+k<0)panggang(chunks[k])}
   if(!RED_CROWD.length)RED_CROWD.push(...crowd.splice(0,RED_ST.length));
   const baru=biru?"biru":"red";const daftar=biru?BIRU:RED_ST;
   stations.splice(0,stations.length,...daftar);N=stations.length-1;
