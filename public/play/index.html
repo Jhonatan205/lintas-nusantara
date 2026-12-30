@@ -1271,7 +1271,6 @@ function muka3D(ser,d,depan,cem,rk,c){
   for(const x of ser===1?[.3,.62]:[-.55,.55]){const w=box(.03,ser===1?.62:.78,.03,0x0a0a0a,x,ser===1?2.42:2.5,Z(x,2.5,.05),c);w.rotation.z=ser===1?-.5:.55}
   if(ser===1){box(.1,.72,.05,0x0a0c10,-.42,2.9,Z(-.42,2.9,.02),c);for(const x of[-1.36,1.36])box(.06,2.3,.07,0xd5d8db,x,2.45,Z(x,2.45,.02),c);tabung(.07,.18,0x2a2d31,.55,4.12,d*9.3,c);box(1.9,.05,.1,0xc3c7c9,0,1.27,d*(9.8+cem),c)}
   if(ser===2){box(.05,1.75,.05,0x8d949b,-.66,2.5,Z(-.66,2.5,.02),c);box(.05,.5,.05,0x2a2d31,-.78,2.2,Z(-.78,2.2,.06),c)}
-  for(const x of[-1.6,1.6]){box(.12,.4,.22,0x15171a,x,3,d*9.4,c);box(.2,.05,.05,0x15171a,x*.94,3.2,d*9.4,c)}
 }
 let bingkaiG;
 function bogie(c,z0){
@@ -2189,7 +2188,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=51;
+const VERSI=52;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
