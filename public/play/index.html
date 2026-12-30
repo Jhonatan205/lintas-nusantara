@@ -118,7 +118,7 @@ body.kabin #desk{display:none}
 #cover{display:flex;flex-direction:column}
 #cover>div{flex:none;width:calc(100% - 24px);box-sizing:border-box;margin:auto}
 #cover div div{max-width:none}#cover .sub{margin:0 auto 14px}
-body:has(>#cover:not([style*="none"]))>:not(#cover,#notif,canvas,script){visibility:hidden!important}
+body:has(>#cover:not([style*="none"]))>:not(#cover,#notif,#pk,canvas,script){visibility:hidden!important}
 #notif{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;box-sizing:border-box;max-width:calc(100% - 20px);width:max-content;padding:5px 6px 5px 14px;border-radius:14px;background:#111a2bf5;border:1px solid #ff5a3c;box-shadow:0 8px 24px #000a;color:#fff;font-size:12px;line-height:1.3;text-align:left}
 body:has(>#cover:not([style*="none"]))>#notif{top:4px}
 body:has(>#notif:not([hidden]))>#cover{padding-top:48px}
@@ -210,7 +210,8 @@ body.kabin #mSig .tx small{display:none}
   <section id="pHome">
     <div id="res" style="padding:0"></div>
     <button id="updPakai" class="main" data-t="pakai" hidden></button>
-    <button class="main" data-go="pPlay" data-t="play"></button>
+    <button class="main" data-go="pPlay" data-mode="dinas" data-t="play"></button>
+    <button class="main" data-go="pPlay" data-mode="bebas" data-t="fdrive"></button>
     <button class="main mabar" data-go="pMabar" data-t="mabar"></button>
     <button data-go="pSet" data-t="settings"></button>
     <button data-go="pBook" data-t="book"></button>
@@ -2268,6 +2269,12 @@ const txtT=(c,t,...r)=>txt(c,tr(t),...r);
   b.addEventListener("pointerdown",e=>{e.preventDefault();drawDenah();m.style.display="flex"});m.addEventListener("click",()=>m.style.display="none")})();
 // buku semboyan
 
+let MODE="dinas";
+function aturMode(m){MODE=m;const sel=$("sched"),o=[...sel.options];o.forEach(x=>x.hidden=x.disabled=m==="dinas"&&TRIPS[+x.value].dep===undefined);
+  const now=sel.selectedOptions[0],awal=m==="bebas"?o.find(x=>TRIPS[+x.value].aio):o.find(x=>!x.disabled);
+  if(!now||now.disabled||m==="bebas")sel.value=awal.value;sel.dispatchEvent(new Event("change"));
+  $("start").dataset.t=m==="bebas"?"mulaib":"start";bahasa()}
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>aturMode(b.dataset.mode)));
 function begin(){
   const trip=TRIPS[+$("sched").value];isiAsal();gantiLintas(!!trip.biru);const k=trip.air?4:+$("train").value,low=CFG.gfx==="low";
   D=trip.d;X0=D>0?0:OTHER;DEST=trip.air&&D>0?"BANDARA SOETTA":D>0?"JAKARTA KOTA":"BOGOR";
@@ -2285,7 +2292,7 @@ function begin(){
   DEST=trip.air&&D>0?"BANDARA SOETTA":D>0?"JAKARTA KOTA":"BOGOR";
   const off=trip.dep===undefined?0:trip.biru?Math.abs(MENIT[from]-MENIT[trip.dari]):trip.air?((D>0?BOFF:BUP)[from]||0):D>0?OFF[from]:OFF[trip.from??N]-OFF[from];
   const tv=$("time").value,hour=trip.dep!==undefined?(trip.dep+off)/60:tv==="wib"?(new Date().getUTCHours()+7)%24+new Date().getUTCMinutes()/60:+tv;
-  st={s:s0,end:trip.ke,v:0,notch:0,emg:false,cam:0,next:nextStop(from,D,trip.air),door:0,score:0,t:0,sigWait:0,sigGreen:true,sigPassed:false,over:0,run:true,bebas:trip.dep===undefined,hinted:{},horned:{},k,hour,trip,awal:UT(X0),jalur:UT(X0),jejak:[],pilih:null};
+  st={s:s0,end:trip.ke,v:0,notch:0,emg:false,cam:0,next:nextStop(from,D,trip.air),door:0,score:0,t:0,sigWait:0,sigGreen:true,sigPassed:false,over:0,run:true,bebas:MODE==="bebas"||trip.dep===undefined,hinted:{},horned:{},k,hour,trip,awal:UT(X0),jalur:UT(X0),jejak:[],pilih:null};
   if(trip.biru){st.sigGreen=true;DEST=stations[trip.ke].n.toUpperCase()}
   setupSemboyan(from,!!trip.air);st.need35={i:from};
   aturKerumunan();st.aio=trip.aio;
@@ -2321,7 +2328,7 @@ const U={ // id, en, ja, ru
  badge:["DAOP 1","DAOP 1","DAOP 1","ДАОП 1"],
  mabar:["👥 Multiplayer (Mabar)","👥 Multiplayer","👥 マルチプレイ","👥 Сетевая игра"],nama:["Nama kamu","Your name","プレイヤー名","Ваше имя"],ruang:["Nama ruang (samakan dengan teman)","Room name (same as your friends)","ルーム名 (友達と同じ)","Комната (как у друзей)"],arah:["Arah","Direction","方面","Направление"],server:["Server (samakan dengan teman)","Server (same as your friends)","サーバー (友達と同じ)","Сервер (как у друзей)"],gabung:["Gabung & mabar","Join game","参加する","Присоединиться"],
  mbinfo:["Tanpa akun. Server publik gratis: nama dan posisi kereta bisa dilihat orang lain, jadi jangan pakai nama asli lengkap.","No account. Free public server: others can see your name and train position, so avoid your full real name.","アカウント不要。無料の公開サーバーのため、名前と列車位置は他人に見えます。本名は避けてください。","Без аккаунта. Сервер публичный: имя и позиция поезда видны другим, не используйте полное настоящее имя."],
- stations:["stasiun","stations","駅","станции"],play:["Mulai Perjalanan","Start Service","運転開始","Начать рейс"],
+ stations:["stasiun","stations","駅","станции"],play:["🕒 Dinas · pakai skor","🕒 Duty · scored","🕒 乗務 (得点あり)","🕒 Смена (со счётом)"],fdrive:["🛤️ Free Drive · tanpa skor","🛤️ Free Drive · no score","🛤️ フリー運転 (得点なし)","🛤️ Свободная езда (без счёта)"],mulaib:["Mulai Free Drive","Start Free Drive","フリー運転開始","Начать свободную езду"],
  settings:["Pengaturan","Settings","設定","Настройки"],book:["Buku Semboyan","Signal Handbook","信号ハンドブック","Справочник сигналов"],
  help:["Panduan & Tentang","Guide & About","操作ガイド","Руководство"],sched:["Jadwal & arah (GAPEKA 2026)","Timetable & direction (GAPEKA 2026)","ダイヤと方向 (GAPEKA 2026)","Расписание и направление (GAPEKA 2026)"],
  train:["Sarana KRL","Rolling stock","車両形式","Подвижной состав"],from:["Stasiun awal","Departure station","始発駅","Станция отправления"],
@@ -2377,7 +2384,7 @@ function bahasa(){
   const B=[["S.35","Pintu","Panto","Darurat","Denah","PINTU","SINYAL","EB"],["Horn","Doors","Panto","Emergency","Map","DOORS","SIGNAL","EB"],["汽笛","ドア","パンタ","非常","配線図","ドア","信号","非常"],["Гудок","Двери","Панто","Экстренно","Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent=tr(CAMS[st.cam||0])}
-const VERSI=60;
+const VERSI=61;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
@@ -2880,6 +2887,54 @@ try{const c=JSON.parse(localStorage.getItem("ln_mabar")||"{}");if(c.n)$("mbNama"
 $("mbGabung").onclick=()=>{try{const d=document.documentElement;if(!window.AndroidTTS&&d.requestFullscreen)d.requestFullscreen().then(()=>screen.orientation.lock("landscape")).catch(()=>{})}catch(e){}mbGabung()};
 $("mbBatal").onclick=()=>{mbKeluar();mbStatus("")};
 requestAnimationFrame(loop);
+</script>
+<style>
+#cover select{pointer-events:none}#sched{font-size:12px;text-overflow:ellipsis}
+#pk{position:fixed;inset:0;z-index:30;background:rgba(6,8,10,.72);display:flex;align-items:center;justify-content:center;font-family:var(--cond);color:#f2eee6;touch-action:pan-y}
+#pk[hidden]{display:none}
+#pkKotak{width:min(720px,94vw);max-height:92vh;display:flex;flex-direction:column;background:#14171a;border:1px solid #33383d;border-top:3px solid #f2a93b;border-radius:8px;overflow:hidden}
+#pkKepala{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px}#pkJudul{flex:1;text-align:left;font-size:15px;font-weight:700}
+#pkTab{display:flex;gap:6px;padding:0 14px 8px}#pkTab:empty{display:none}
+#pk button{font-family:var(--cond);border-radius:4px;box-shadow:none;color:#f2eee6;background:#1d2126;border:1px solid #33383d}
+#pkTutup{width:38px;height:34px;padding:0}
+#pkTab button{flex:1;padding:8px;font-size:13px}#pkTab button.on{background:#f2a93b;border-color:#f2a93b;color:#14171a}
+#pkIsi{overflow-y:auto;padding:2px 14px 14px;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-content:start;grid-auto-rows:max-content;min-height:0;flex:1;overscroll-behavior:contain}
+#pkIsi.dinas{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+#pkIsi button{text-align:left;padding:10px 12px;min-height:44px;border-left:4px solid #555b61}
+#pkIsi button b{display:block;font-size:14px}#pkIsi button span{display:block;font-size:12px;font-weight:500;color:#aab0b6;margin-top:2px;line-height:1.3}
+#pkIsi button em{float:right;font-style:normal;font-size:13px;color:#f2a93b;margin-left:8px}
+#pkIsi button.merah{border-left-color:#e0353f}#pkIsi button.biru{border-left-color:#2f8fe0}#pkIsi button.aio{border-left-color:#f2a93b}
+#pkIsi button.on{background:#3a2e18;border-color:#f2a93b}
+</style><div id="pk" hidden><div id="pkKotak" role="dialog" aria-modal="true" aria-labelledby="pkJudul"><div id="pkKepala"><div id="pkJudul"></div><button id="pkTutup" type="button" aria-label="X">✕</button></div><div id="pkTab"></div><div id="pkIsi"></div></div></div>
+<script>
+(()=>{const $=i=>document.getElementById(i),pk=$("pk"),isi=$("pkIsi"),tab=$("pkTab");let asal=null;
+const tutup=()=>{pk.hidden=true;if(asal)asal.focus({preventScroll:true})};
+const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
+function kartu(o,sel){const b=el("button","");b.type="button";const dinas=sel.id==="sched";
+  if(dinas){const p=o.textContent.split(" · ");let jam="",judul=p[0],rute=p.slice(1);
+    if(rute.length&&/^\d\d[:.]\d\d$/.test(rute[rute.length-1]))jam=rute.pop();
+    const g=o.parentNode.label||"";b.className=/All in One/.test(g)?"aio":/Blue/.test(g)?"biru":"merah";
+    if(judul==="Blue Line"){judul=rute.join(" · ");rute=[]}
+    if(jam)b.appendChild(el("em",jam));b.appendChild(el("b",judul));if(rute.length)b.appendChild(el("span",rute.join(" · ")))}
+  else b.appendChild(el("b",o.textContent));
+  if(o.value===sel.value){b.classList.add("on");b.setAttribute("aria-current","true")}
+  b.onclick=()=>{const beda=sel.value!==o.value;sel.value=o.value;if(beda){sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}))}tutup()};
+  return b}
+function tampil(sel,daftar){isi.textContent="";daftar.forEach(o=>isi.appendChild(kartu(o,sel)));isi.scrollTop=0;const on=isi.querySelector(".on");if(on)on.scrollIntoView({block:"nearest"})}
+function buka(sel){asal=sel;const l=sel.previousElementSibling;$("pkJudul").textContent=l&&l.tagName==="LABEL"?l.textContent:"";
+  isi.className=sel.id==="sched"?"dinas":"";tab.textContent="";pk.hidden=false;
+  const grup=[...sel.querySelectorAll("optgroup")].filter(g=>[...g.children].some(o=>!o.hidden));
+  if(!grup.length){tampil(sel,[...sel.options].filter(o=>!o.hidden));return}
+  const pilih=g=>{[...tab.children].forEach((t,i)=>t.classList.toggle("on",grup[i]===g));tampil(sel,[...g.children].filter(o=>!o.hidden))};
+  grup.forEach(g=>{const t=el("button",g.label.replace(" (Red + Blue)",""));t.type="button";t.onclick=()=>pilih(g);tab.appendChild(t)});
+  pilih(grup.find(g=>[...g.children].some(o=>o.value===sel.value&&!o.hidden))||grup[0])}
+// select tidak menerima sentuhan (dropdown sistem tidak muncul); ketukan dibaca dari posisinya
+$("cover").addEventListener("click",e=>{for(const s of $("cover").querySelectorAll("select")){const r=s.getBoundingClientRect();
+  if(!s.disabled&&r.width&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){e.preventDefault();buka(s);return}}});
+$("cover").addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"&&e.key!=="Tab"){e.preventDefault();buka(e.target)}});
+$("pkTutup").onclick=tutup;pk.addEventListener("click",e=>{if(e.target===pk)tutup()});
+addEventListener("keydown",e=>{if(!pk.hidden&&e.key==="Escape"){e.stopPropagation();tutup()}},true);
+})();
 </script>
 </body>
 </html>
