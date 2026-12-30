@@ -1940,9 +1940,10 @@ function buatSuara(){
   n.anginG=gain();noise(putih,filt("bandpass",1100,.5,n.anginG));                                        // angin
   n.gigiG=gain();n.gigiF=filt("lowpass",2000,1,n.gigiG);n.gigi=osc("sawtooth",n.gigiF);n.gigi2=osc("triangle",n.gigiF); // dengung roda gigi
   n.invG=gain();n.invF=filt("bandpass",900,2.5,n.invG);n.inv=osc("square",n.invF);n.inv2=osc("sawtooth",n.invF);         // inverter/chopper
+  n.motG=gain();n.motF=filt("lowpass",2400,1.2,n.motG);n.mot=osc("sawtooth",n.motF);n.mot2=osc("triangle",n.motF); // lengking motor traksi
   n.auxG=gain();osc("sine",n.auxG).frequency.value=100;const h=gain(n.auxG,.35);osc("triangle",h).frequency.value=300;   // konverter bantu
-  n.kompG=gain();const kf=filt("lowpass",420,1,n.kompG),am=gain(kf,.6),lfo=ac.createGain();lfo.gain.value=.4;lfo.connect(am.gain);
-  osc("square",lfo).frequency.value=13;osc("sawtooth",am).frequency.value=58;noise(coklat,am);             // kompresor
+  n.kompG=gain();const kf=filt("lowpass",420,1,n.kompG),am=gain(kf,.6),lfo=ac.createGain();lfo.gain.value=.4;lfo.connect(am.gain);n.kompDalam=lfo;
+  n.kompLfo=osc("square",lfo);n.kompLfo.frequency.value=13;n.kompO=osc("sawtooth",am);n.kompO.frequency.value=58;noise(coklat,am);             // kompresor
   n.decitG=gain();n.decit=osc("sine",n.decitG);n.decit.frequency.value=3100;                              // decit rem
   n.lewatG=gain();noise(coklat,filt("lowpass",900,.8,n.lewatG));                                         // kereta lain
   SN=n;
@@ -1952,12 +1953,26 @@ function desis(dur,f,vol,when,q){if(!SN)return;const t=ac.currentTime+(when||0),
   s.connect(b).connect(g).connect(SN.luar);s.start(t,Math.random());s.stop(t+dur)}
 function ketuk(when,vol){if(!SN)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.09);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(SN.luar);o.start(t);o.stop(t+.13);desis(.05,1900,vol*.5,when,1.5)}
-function klakson(){if(!SN)return;const t=ac.currentTime;            // klakson angin dua nada
-  const g=ac.createGain(),f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=2600;g.connect(f).connect(SN.out);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.07);g.gain.setValueAtTime(.16,t+1.05);g.gain.exponentialRampToValueAtTime(.001,t+1.45);
-  for(const[hz,v]of[[311,1],[313.5,.6],[370,.9],[372,.5],[622,.25]]){const o=ac.createOscillator(),a=ac.createGain();a.gain.value=v*.45;o.type="sawtooth";
-    o.frequency.setValueAtTime(hz*.94,t);o.frequency.exponentialRampToValueAtTime(hz,t+.12);o.connect(a).connect(g);o.start(t);o.stop(t+1.5)}
-  desis(1.1,1500,.05,0,.6)}
+const KLAKSON=[ // [nada [Hz,keras]], bentuk gelombang, saring, lama, angin
+  {n:[[311,1],[313.5,.6],[370,.9],[372,.5],[622,.25]],t:"sawtooth",f:2600,d:1.45,u:.05},
+  {n:[[415,1],[417.5,.7],[523,.7],[830,.2]],t:"square",f:1900,d:1.0,u:.015},
+  {n:[[349,1],[351,.6],[440,.9],[698,.25]],t:"sawtooth",f:3000,d:1.25,u:.035},
+  {n:[[370,1],[466,.85],[554,.6],[740,.2]],t:"sawtooth",f:3300,d:1.3,u:.025},
+  {n:[[277,1],[349,.9],[415,.8],[554,.3]],t:"sawtooth",f:2800,d:1.7,u:.045}];
+function klakson(seri){if(!SN)return;const t=ac.currentTime,h=KLAKSON[seri!==undefined?seri:st.k]||KLAKSON[0];
+  const g=ac.createGain(),f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=h.f;g.connect(f).connect(SN.out);
+  const v=h.t==="square"?.11:.16;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.07);g.gain.setValueAtTime(v,t+h.d-.4);g.gain.exponentialRampToValueAtTime(.001,t+h.d);
+  for(const[hz,k]of h.n){const o=ac.createOscillator(),a=ac.createGain();a.gain.value=k*.45;o.type=h.t;
+    o.frequency.setValueAtTime(hz*.94,t);o.frequency.exponentialRampToValueAtTime(hz,t+.12);o.connect(a).connect(g);o.start(t);o.stop(t+h.d+.05)}
+  desis(h.d*.75,1500,h.u,0,.6)}
+// nada buka / tutup pintu per seri
+function nadaPintu(tutup){const k=st.k;
+  const p=[tutup?[[988,0,.25],[988,.35,.25]]:[[880,0,.3],[700,.3,.4]],
+    tutup?[[740,0,.2],[740,.28,.2],[740,.56,.2]]:[[784,0,.35],[622,.35,.45]],
+    tutup?[[1175,0,.12],[1175,.2,.12],[1175,.4,.12],[1175,.6,.12]]:[[1047,0,.18],[880,.2,.18],[1047,.4,.3]],
+    tutup?[[1319,0,.1],[988,.14,.1],[1319,.4,.1],[988,.54,.1]]:[[784,0,.16],[988,.17,.16],[1319,.34,.35]],
+    tutup?[[880,0,.15],[880,.25,.15],[880,.5,.15]]:[[659,0,.2],[831,.2,.2],[988,.4,.4]]][k]||[];
+  for(const[f,w,d]of p)tone(f,d,w,k===1?"triangle":"sine")}
 function suara(dt){
   if(!SN)return;const n=SN,T=ac.currentTime,set=(p,v)=>p.setTargetAtTime(v,T,.08);
   const hidup=st.run&&!document.hidden,v=hidup?st.v:0,kmh=v*3.6,k=st.k,pn=st.panto!==false,tarik=pn&&st.notch>0&&v<31,rem=st.notch<0&&v>.3;
@@ -1967,14 +1982,26 @@ function suara(dt){
   // dengung roda gigi: nada naik mengikuti kecepatan (JR 205 & TM 6000 paling kentara)
   const lama=k<2,hz=38+kmh*(lama?11:6);set(n.gigi.frequency,hz);set(n.gigi2.frequency,hz*(lama?2.02:1.5));set(n.gigiF.frequency,500+kmh*30);
   set(n.gigiG.gain,v>.3?(lama?.018:.008)+beban*(lama?.045:.018):0);
-  let f=0,a=0;
-  if(k===1){f=330;a=beban?(kmh<45?.05:.012):0}                          // TM 6000: nada chopper tetap
-  else if(k>=2&&beban){                                                  // CLI: inverter VVVF, nada bertingkat
-    const u=k===2?1:1.18;f=kmh<6?420:kmh<18?300+(kmh-6)*42:kmh<30?420+(kmh-18)*36:kmh<55?560+(kmh-30)*17:980+(kmh-55)*4;f*=u;a=.05*beban*(kmh>55?.45:1)}
-  n.inv.frequency.setTargetAtTime(f||100,T,.03);n.inv2.frequency.setTargetAtTime((f||100)*2.01,T,.03);set(n.invF.frequency,(f||300)*2);set(n.invG.gain,a);
+  let f=0,a=0,mf=100,ma=0;const regen=rem&&kmh>6&&pn,pakai=tarik||regen,kuat=tarik?st.notch/5:regen?.55*Math.min(1,-st.notch/6):0;
+  const lengkung=p=>{let i=0;while(i<p.length-2&&kmh>p[i+1][0])i++;const[x0,y0]=p[i],[x1,y1]=p[i+1];return y0+(y1-y0)*Math.max(0,Math.min(1,(kmh-x0)/((x1-x0)||1)))};
+  if(k===0){                      // JR 205: tanpa inverter, lengking motor DC + roda gigi, kontaktor berdetak saat bertahap
+    mf=55+kmh*15.5;ma=v>.3?.006+kuat*.05*Math.min(1,.35+kmh/40):0;
+    const tahap=tarik?[2,6,10,15,20,26,33].filter(x=>kmh>x).length:-1;if(hidup&&tahap>=0&&n.tahap>=0&&tahap>n.tahap){ketuk(0,.07);desis(.06,2400,.03,0,2)}n.tahap=tahap}
+  else if(k===1){                 // TM 6000: dengung chopper bernada tetap saat mula jalan, lalu lengking motor
+    f=392;a=pakai?kuat*lengkung([[0,.085],[30,.06],[45,.014],[90,.008]]):0;mf=45+kmh*13;ma=v>.3?.005+kuat*.038*Math.min(1,kmh/28):0}
+  else if(pakai){                 // VVVF: pola nada bertingkat, beda tiap pabrikan
+    const pola={2:[[0,520],[7,520],[7,262],[18,640],[18,330],[32,760],[32,392],[52,820],[120,1250]],
+                3:[[0,700],[5,700],[5,350],[15,880],[15,440],[27,990],[27,523],[46,900],[120,1180]],
+                4:[[0,1047],[19,1047],[19,415],[34,1108],[60,740],[120,1320]]}[k]||[[0,600],[120,1200]];
+    f=lengkung(pola);a=kuat*(k===2?.058:.042)*(kmh>55?.45:1);mf=80+kmh*9;ma=kuat*.014}
+  if(!pakai&&k>1){mf=80+kmh*9;ma=v>.3?.004:0}
+  n.inv.type=k===1?"sawtooth":"square";
+  n.inv.frequency.setTargetAtTime(f||100,T,.03);n.inv2.frequency.setTargetAtTime((f||100)*(k===3?1.5:2.01),T,.03);set(n.invF.frequency,(f||300)*(k===1?1.4:2));set(n.invG.gain,hidup?a:0);
+  set(n.mot.frequency,mf);set(n.mot2.frequency,mf*(k===0?1.5:2));set(n.motG.gain,hidup?ma:0);
+  const tua=k<2;set(n.kompLfo.frequency,tua?(k?11:13.5):34);set(n.kompDalam.gain,tua?.4:.12);set(n.kompO.frequency,tua?(k?52:58):118);
   set(n.auxG.gain,hidup&&pn?.016:0);
   n.kompT-=hidup?dt:0;if(n.kompT<0){n.komp=!n.komp;n.kompT=n.komp?7+Math.random()*4:18+Math.random()*14;if(!n.komp&&hidup)desis(.5,4200,.09)}
-  set(n.kompG.gain,hidup&&n.komp&&pn?.11:0);
+  set(n.kompG.gain,hidup&&n.komp&&pn?(k<2?.11:.055):0);
   set(n.decitG.gain,rem&&kmh<16?.012*(1-kmh/22)*(-st.notch/8):0);set(n.decit.frequency,2900+Math.sin(T*9)*120+kmh*14);
   if(hidup&&st.notch!==n.notch){if(st.notch<0&&st.notch<n.notch)desis(.35,3400,.05);else if(n.notch<0&&st.notch>n.notch)desis(.6,5200,.06)}n.notch=st.notch;
   // sambungan rel: dua gandar per bogie, dua bogie berurutan; lebih ramai di wesel emplasemen
@@ -2272,7 +2299,7 @@ function doors(){
   if(st.v>.1)return say("Berhenti dulu");
   const T=stations[st.next],d=(st.s-stopKu(st.next))*D;
   if(Math.abs(d)>15)return say(d<0?"Kurang maju "+Math.round(-d)+" m":"Kelewatan "+Math.round(d)+" m, lanjut ke stasiun berikutnya");
-  st.door=6;st.notch=0;st.emg=false;tone(880,.3,0);tone(700,.4,.3);desis(.9,2600,.16,.7);ketuk(1.6,.2);
+  st.door=6;st.notch=0;st.emg=false;nadaPintu(false);desis(.9,2600,.16,.7);ketuk(1.6,.2);
   let pts=Math.round(200-Math.abs(d)*10),note=T.n+": selisih "+Math.abs(d).toFixed(1)+" m";
   const due=schedAt(st.next);if(due!==null){const late=st.hour*60+st.t/60-due;if(late<=1){pts+=50;note+=" · tepat jadwal"}else{pts-=Math.min(100,Math.round(late)*10);note+=" · terlambat "+Math.round(late)+" mnt"}}
   add(pts,note);
@@ -2350,7 +2377,7 @@ function bahasa(){
   const B=[["S.35","Pintu","Panto","Darurat","Denah","PINTU","SINYAL","EB"],["Horn","Doors","Panto","Emergency","Map","DOORS","SIGNAL","EB"],["汽笛","ドア","パンタ","非常","配線図","ドア","信号","非常"],["Гудок","Двери","Панто","Экстренно","Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent=tr(CAMS[st.cam||0])}
-const VERSI=59;
+const VERSI=60;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
@@ -2441,7 +2468,7 @@ function step(dt){
   if(st.v>0)a-=.012+st.v*st.v*.00006;
   st.v=Math.max(0,st.v+a*dt);
   if(st.door>0){st.v=0;st.ac=0;st.door-=dt;crowd[st.next].forEach((p,i)=>{if(st.door<5.8-i*.06){p.position.x-=2*dt*D;if(D>0?p.position.x<2.1:p.position.x>-6.7)p.visible=false}});
-    if(st.door<=0){st.door=0;tone(988,.25,0);tone(988,.25,.35);desis(.8,2400,.15,.7);ketuk(1.5,.3);const i=st.next;depart();if(st.run)st.need35={i}}}
+    if(st.door<=0){st.door=0;nadaPintu(true);desis(.8,2400,.15,.9);ketuk(1.5,.3);const i=st.next;depart();if(st.run)st.need35={i}}}
   if(st.belok&&D<0&&st.s+MYN*21<L("Tebet")+140)st.belok=false;
   // dinas All in One: wesel Manggarai diatur otomatis (sekali; tombol Wesel tetap bisa membatalkan)
   if(st.aio&&!st.otoWesel){if(D>0&&!st.belok&&bisaBiru()&&L("Tebet")+140-st.s<700){st.otoWesel=1;weselBiru()}else if(D<0&&!st.kembali&&bisaMerah()){st.otoWesel=1;weselMerah()}}
