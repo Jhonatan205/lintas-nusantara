@@ -1190,7 +1190,7 @@ function faceTex(train){const k=[1,2,0,3,4][train],dst=DEST;return tex(1024,1216
 const wheelG=new THREE.CylinderGeometry(.43,.43,.14,16);wheelG.rotateZ(Math.PI/2);
 // pantograf per seri: CLI-125 lengan tunggal merah, JR 205 lengan tunggal abu, TM6000 & CLI-225 model wajik
 // kereta berpantograf (indeks 0 = kereta depan). TM6000 10SF: kereta 3, 7, 9 masing-masing dua
-const PANTO={1:{kereta:[2,6,8],z:[7.4,-7.4]},2:{kereta:[1,5,9],z:[7.4]}};
+const PANTO={0:{kereta:[1,3,5],z:[6.3]},1:{kereta:[2,6,8],z:[7.4,-7.4]},2:{kereta:[1,5,9],z:[7.4]}};
 const letakPanto=(k,i)=>PANTO[k]?(PANTO[k].kereta.includes(i)?PANTO[k].z:null):i%3==1?(k===3?[7,-7]:[7.4]):null;
 function pantograf(k,p,car,z0){
   const type=k==2?"a":k==1?"d":"b";
@@ -1255,8 +1255,8 @@ function muka3D(ser,d,depan,cem,rk,c){
   const rok=new THREE.Mesh(rokG(ser),ser===3||ser===1?new THREE.MeshLambertMaterial({color:0xcc111a,emissive:0x550409}):M([0x2a2e35,0xd3202c,0xd3202c,0xc41f2b,0x4a5057][ser]));
   rok.position.set(0,0,d*(9.74+cem*.55));rok.castShadow=true;c.add(rok);
   for(const x of ser===1?[]:[-1.34,1.34]){const sisi=box(.1,.5,.75,[0x2a2e35,0xd3202c,0xd3202c,0xc41f2b,0x4a5057][ser],x,.82,d*(9.45+cem*.1),c);sisi.rotation.y=Math.sign(x)*d*.12}
-  box(.34,.22,.7,0x1b1d20,0,.72,d*(9.98+cem),c);box(.46,.3,.14,0x2c2f34,0,.72,d*(10.34+cem),c);
-  for(const x of[-.8,.8]){box(.09,.09,.3,0x15171a,x,.98,d*(9.9+cem*.7),c);bulat(.06,.1,0x0d0e10,x,1.02,.12)}
+  ujungDepan(ser,d,cem,c);
+  
   if(ser===3){for(const[x,w]of[[-1.17,.34],[0,.86],[1.17,.34]])for(let q=0;q<4;q++)box(w,.05,.2,0x8f949a,x,1.19+q*.09,d*(9.82+cem*(1-(x/1.475)**2)),c);
     for(let q=0;q<10;q++)box(.05,.05,.05,0xd9dde1,-.9+q*.2,.58,d*(9.93+cem*.55),c);box(1.7,.06,.06,0xa3101a,0,.93,d*(9.93+cem*.55),c)}
   else if(ser===1){for(const x of[-.72,.72])for(const y of[.52,.62,.72])box(.05,.05,.05,0x7a0c10,x,y,d*(9.84+cem*.55),c);box(2.62,.07,.1,0x9aa1a8,0,1.14,d*(9.73+cem*.45),c)}
@@ -1296,6 +1296,36 @@ function bogie(c,z0){
     box(.09,.34,.09,0x60656c,e*1.2,.92,z0-.34,c)}
   box(1.9,.2,.62,0x26282b,0,.9,z0,c);box(.9,.34,.9,0x3b3f45,0,.82,z0,c);                // balok tengah & motor
 }
+const selangG={};
+function selang(c,pts,r,col){const k=pts.join()+r;const g=selangG[k]||(selangG[k]=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),12,r,6,false));const m=new THREE.Mesh(g,M(col));c.add(m);return m}
+const kerucutG=new THREE.CylinderGeometry(.35,1,1,12);kerucutG.rotateX(Math.PI/2);
+const cincinG=new THREE.TorusGeometry(.05,.013,5,10);
+function ujungDepan(ser,d,cem,c){
+  const zf=9.75+cem,ch=9.74+cem*.55,Z=v=>d*v,HITAM=0x141518,BESI=0x3a3e44,ABU=0x8d939a;
+  // kopel: batang tarik, rumah pegas, kepala rapat bermuka rata dengan pin & lubang pemandu
+  box(.24,.2,.5,BESI,0,.9,Z(zf-.18),c);box(.15,.15,.55,HITAM,0,.9,Z(zf+.2),c);
+  box(.34,.32,.2,0x24262a,0,.9,Z(zf+.46),c);box(.4,.38,.045,0x55595f,0,.9,Z(zf+.58),c);
+  const pin=new THREE.Mesh(kerucutG,M(ABU));pin.scale.set(.07,.07,.13);pin.position.set(-.09,.93,Z(zf+.66));pin.rotation.y=d<0?Math.PI:0;c.add(pin);
+  tabung(.065,.02,0x050506,.1,.93,Z(zf+.605),c);box(.22,.07,.16,0x24262a,0,.69,Z(zf+.5),c);box(.06,.14,.06,0x24262a,0,.75,Z(zf+.45),c);
+  box(.55,.025,.025,ABU,.43,.99,Z(zf+.42),c);box(.025,.16,.025,ABU,.7,.92,Z(zf+.42),c);      // tuas lepas kopel
+  // keran udara bergagang merah + selang rem (dua tiap sisi)
+  for(const e of[-1,1])for(const[x,pj]of[[.48,.3],[.68,.22]]){
+    box(.07,.09,.16,ABU,e*x,1.0,Z(zf+.04),c);box(.14,.028,.05,0xc4161c,e*(x+.03),1.07,Z(zf+.08),c);
+    selang(c,[[e*x,1,Z(zf+.1)],[e*(x+.01),.82,Z(zf+.24)],[e*(x-.05),.62,Z(zf+.3)],[e*(x-.1),.66,Z(zf+.38)]],.03,HITAM);
+    box(.075,.075,.09,ABU,e*(x-.11),.67,Z(zf+.4),c)}
+  // kotak jumper listrik dan kabelnya
+  for(const e of[-1,1]){box(.2,.2,.16,BESI,e*.93,.99,Z(zf),c);box(.14,.04,.05,ABU,e*.93,1.1,Z(zf+.08),c);
+    selang(c,[[e*.93,.93,Z(zf+.08)],[e*1.0,.66,Z(zf+.16)],[e*.82,.6,Z(zf+.08)],[e*.66,.86,Z(zf-.1)]],.038,HITAM)}
+  // CH: sayap samping menyudut, bibir bawah, baut, dan penopang ke rangka
+  const warnaCH=[0x2a2e35,0xc4141a,0xc4141a,0xc4141a,0x4a5057][ser],bahan=new THREE.MeshLambertMaterial({color:warnaCH,emissive:ser===0?0x050608:0x420406});
+  const bawah=[.4,.5,.34,.5,.52][ser],lebar=[1.08,1.02,1.2,1.0,1.1][ser];
+  for(const e of[-1,1]){const w=box(.09,.5,.72,bahan,e*(lebar+.2),.8,Z(ch-.27),c);w.rotation.y=e*d*.42;
+    box(.08,.55,.1,HITAM,e*.74,.92,Z(ch-.22),c);box(.08,.08,.55,HITAM,e*.74,.72,Z(ch-.36),c);
+    for(let q=0;q<3;q++)box(.05,.05,.04,0xb8bcc1,e*(lebar-.16),bawah+.1+q*.11,Z(ch+.09),c)}
+  box(lebar*1.7,.07,.2,bahan,0,bawah+.03,Z(ch+.03),c);
+  for(let q=-3;q<=3;q++)box(.04,.04,.04,0xb8bcc1,q*.23,bawah+.04,Z(ch+.14),c);
+  if(ser===3)for(const e of[-1,1])for(let q=0;q<7;q++){const t=q/6,m=new THREE.Mesh(cincinG,M(0x2a2c30));m.position.set(e*(.2+.34*t),.96-Math.sin(t*Math.PI)*.24,Z(zf+.34));if(q%2)m.rotation.y=Math.PI/2;c.add(m)}
+}
 const tabungG=new THREE.CylinderGeometry(1,1,1,14);tabungG.rotateX(Math.PI/2);
 function tabung(r,len,col,x,y,z,par){const m=new THREE.Mesh(tabungG,M(col));m.scale.set(r,r,len);m.position.set(x,y,z);m.castShadow=true;par.add(m);return m}
 const trainM={},sisiM={};
@@ -1326,7 +1356,7 @@ if(ser===3)for(const x of[-1.262,1.262])for(const z of[-2.3,-1.1,.1,1.3,2.4]){bo
     const zp=letakPanto(k,i);if(zp){const p=new THREE.Group();p.position.set(0,4.4,0);c.add(p);for(const z of zp){const t=new THREE.Group();pantograf(k,t,c,z);[...t.children].forEach(m=>{if(k===3&&z<0){m.position.z*=-1;m.rotation.x*=-1}m.position.z+=z;p.add(m)})}root.userData.panto=p}
     for(const z of ser===1?(first||last?[7.25,2.6,-2.2,-7.05].map(v=>first?-v:v):[7.05,2.25,-2.45,-7.25]):ser!==3?[7.18,2.42,-2.34,-7.1]:first||last?[6.3,2.75,-2.15,-7.15].map(v=>first?-v:v):[7.34,2.52,-2.31,-7.25]){const d=box(.02,2.15,1.3,0x07090c,1.475*sx+.015,2.3,z,c);d.visible=false;root.userData.doors.push(d)}
     if(first||last){const z=first?-9.85:9.85;const d=first?-1:1;
-      box(.3,.22,.55,0x1b1d20,0,1.05,z+d*.25,c);
+      
       muka3D(ser,d,first,cem,rk,c)}
     root.userData.doors.forEach(d=>d.userData.dyn=true);const pt=root.userData.panto;if(pt){pt.userData.dyn=true;panggang(pt)}panggang(c);
     scene.add(root);cars.push(root)}
@@ -2188,7 +2218,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=52;
+const VERSI=53;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
