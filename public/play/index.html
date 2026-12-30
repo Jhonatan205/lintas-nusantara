@@ -1319,12 +1319,12 @@ const chG={};
 function chGeo(ser){if(chG[ser])return chG[ser];
   const halus=(a,b,t)=>{t=Math.max(0,Math.min(1,t));return a+(b-a)*t*t*(3-2*t)};
   const B=[ // [setengah lebar, fungsi rentang y]
-    [1.24,x=>[[x<.7?.5:halus(.5,.78,(x-.7)/.54),x>1.02?1.1:x<.55?.8:.9]]],                                             // CLI-125
-    [1.24,x=>[[x<.6?.41+.0*x:halus(.41,.74,(x-.6)/.64),x>1.02?1.1:x>.7?.82:x>.42?.72:x>.3?.72+(.42-x)/.12*.08:.8]]],   // JR 205
-    [1.3,x=>{const b=x<.9?.4:halus(.4,.62,(x-.9)/.4),t=x<.5?.74:1.1;return x>.68&&x<1.08?[[b,.54],[.86,t]]:[[b,t]]}], // TM 6000: dua lubang
-    [1.14,x=>[[x<.86?.5:halus(.5,.82,(x-.86)/.28),x>.98?1.04:.9]]],                                                     // CLI-225
-    [1.2,x=>[[x<.95?.52:halus(.52,.85,(x-.95)/.25),1.02]]]][ser];                                                       // KA Bandara
-  const W=B[0],f=B[1],N=96,T=.07,pos=[],z=x=>-.34*Math.pow(Math.abs(x)/W,3);
+    [1.24,x=>[[x<.7?.5:halus(.5,.78,(x-.7)/.54),x>1.02?1.125:x<.55?.8:.9]]],                                             // CLI-125
+    [1.24,x=>[[x<.6?.41+.0*x:halus(.41,.74,(x-.6)/.64),x>1.02?1.125:x>.7?.82:x>.42?.72:x>.3?.72+(.42-x)/.12*.08:.8]]],   // JR 205
+    [1.3,x=>{const b=x<.9?.4:halus(.4,.62,(x-.9)/.4),t=x<.5?.74:1.125;return x>.68&&x<1.08?[[b,.54],[.86,t]]:[[b,t]]}], // TM 6000: dua lubang
+    [1.14,x=>[[x<.86?.5:halus(.5,.82,(x-.86)/.28),x>.98?1.125:.9]]],                                                     // CLI-225
+    [1.2,x=>[[x<.95?.52:halus(.52,.85,(x-.95)/.25),1.125]]]][ser];                                                       // KA Bandara
+  const W=B[0],f=B[1],N=96,T=.07,pos=[],CM=[.55,.06,.05,.09,.5][ser],DG=[.16,0,0,0,.1][ser],LB=1.475*[3,2.8,2.87,3,2.95][ser]/2.95,z=x=>CM*(1-Math.min(1,(x/LB)*(x/LB)))-DG*.99-T/2;
   const q=(a,b,c,d)=>pos.push(...a,...b,...c,...a,...c,...d);
   let lalu=null;
   for(let i=0;i<N;i++){const x0=-W+2*W*i/N,x1=-W+2*W*(i+1)/N,iv=f(Math.abs((x0+x1)/2));
@@ -1340,10 +1340,10 @@ function chGeo(ser){if(chG[ser])return chG[ser];
 let chM;
 function pasangCH(ser,d,cem,c){
   chM=chM||new THREE.MeshLambertMaterial({color:0xcc1119,emissive:0x4a0408,side:THREE.DoubleSide});
-  const zc=9.75+cem+.26,m=new THREE.Mesh(chGeo(ser),chM);m.position.z=d*zc;if(d<0)m.rotation.y=Math.PI;m.castShadow=true;c.add(m);
+  const LB=1.475*[3,2.8,2.87,3,2.95][ser]/2.95,DG=[.16,0,0,0,.1][ser],muka=x=>9.75+cem*(1-(x/LB)*(x/LB))-DG*.99,m=new THREE.Mesh(chGeo(ser),chM);m.position.z=d*9.75;if(d<0)m.rotation.y=Math.PI;m.castShadow=true;c.add(m);
   const W=[1.24,1.24,1.3,1.14,1.2][ser],bw=[.52,.43,.42,.52,.54][ser];
-  for(const e of[-1,1]){box(.08,.09,.62,chM,e*.62,.82,d*(zc-.34),c);box(.08,.34,.09,chM,e*.62,.98,d*(zc-.6),c);   // penopang ke rangka
-    for(let k=0;k<3;k++)box(.045,.045,.03,0x8d939a,e*.52,bw+.08+k*.09,d*(zc+.045-.34*Math.pow(.52/W,3)),c)}      // baut sambungan
+  for(const e of[-1,1]){box(.08,.09,.45,chM,e*.62,.76,d*(muka(.62)-.28),c);box(.08,.4,.09,chM,e*.62,.93,d*(muka(.62)-.48),c);   // penopang ke rangka
+    for(let k=0;k<3;k++)box(.045,.045,.03,0x8d939a,e*.52,bw+.08+k*.09,d*(muka(.52)+.01),c)}      // baut sambungan
 }
 const tabungG=new THREE.CylinderGeometry(1,1,1,14);tabungG.rotateX(Math.PI/2);
 function tabung(r,len,col,x,y,z,par){const m=new THREE.Mesh(tabungG,M(col));m.scale.set(r,r,len);m.position.set(x,y,z);m.castShadow=true;par.add(m);return m}
@@ -2237,7 +2237,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=54;
+const VERSI=55;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
