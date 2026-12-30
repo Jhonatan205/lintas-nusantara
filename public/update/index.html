@@ -1525,11 +1525,11 @@ function weselBiru(){st.belok=!st.belok;if(st.belok){st.sigGreen=true;st.pilih=n
 function masukBiru(){
   const M0=L("Manggarai"),lama=st.s,geser=()=>{gantiLintas(true)};
   buangKAJJ();ai.forEach(a=>a.cars.forEach(c=>scene.remove(c)));ai=[];geser();
-  const i=iB("Manggarai");st.s=lama-M0+BMG;st.belok=false;
-  st.trip={n:"Lin Cikarang dari Manggarai",d:1,dari:i,ke:KPB,biru:true};st.end=KPB;
+  const i=iB("Manggarai"),akhir=st.aio?BIRU.length-1:KPB;st.s=lama-M0+BMG;st.belok=false;
+  st.trip={n:"Lin Cikarang dari Manggarai",d:1,dari:i,ke:akhir,biru:true};st.end=akhir;
   st.next=i+1;st.awal=UT(X0);st.jalur=UT(X0);st.jejak=[];st.pilih=null;st.sigGreen=true;st.hati=false;
-  DEST=stations[KPB].n.toUpperCase();setupSemboyan(i,false);st.need35={i};aturKerumunan();
-  const n=stations[st.next].n;say("Masuk Blue Line · tujuan "+stations[KPB].n+". Berikutnya: "+n,6);speak("Stasiun berikutnya, "+n)}
+  DEST=stations[akhir].n.toUpperCase();setupSemboyan(i,false);st.need35={i};aturKerumunan();
+  const n=stations[st.next].n;say("Masuk Blue Line · tujuan "+stations[akhir].n+". Berikutnya: "+n,6);speak("Stasiun berikutnya, "+n)}
 function aturKerumunan(){crowd.forEach(p=>p.forEach(q=>{q.visible=true;if(q.userData.x===undefined)q.userData.x=q.position.x;q.position.x=D>0?q.userData.x:OTHER-q.userData.x;q.position.y=D>0?1.05:.85}))}
 // jalur bawah yang dilalui pemain: ke utara berakhir di jalur 2, ke selatan berawal di jalur 4
 function xBawah(t){if(st.trip.air)return route(t,D,true)[0];
@@ -2245,7 +2245,7 @@ function begin(){
   const trip=TRIPS[+$("sched").value];isiAsal();gantiLintas(!!trip.biru);const k=trip.air?4:+$("train").value,low=CFG.gfx==="low";
   D=trip.d;X0=D>0?0:OTHER;DEST=trip.air&&D>0?"BANDARA SOETTA":D>0?"JAKARTA KOTA":"BOGOR";
   MYAIR=!!trip.air;MYN=SF[k];
-  let from=+$("from").value;if(trip.biru){if((from-trip.dari)*D<0||(trip.ke-from)*D<=0)from=trip.dari}else{if(D>0&&from>=lastSt(trip.air,trip))from=0;if(D<0&&from==0)from=trip.from??lastSt(trip.air,trip);if(from>lastSt(trip.air))from=lastSt(trip.air)}
+  let from=+$("from").value;if(trip.biru){if((from-trip.dari)*D<0||(trip.ke-from)*D<=0)from=trip.dari}else{if(D>0&&from>=lastSt(trip.air,trip))from=0;if(D<0&&from==0)from=trip.from??lastSt(trip.air,trip);if(trip.aio&&from>=MR-1)from=0;if(from>lastSt(trip.air))from=lastSt(trip.air)}
   terapkan();
   buangKAJJ();kjSudah={};if(mine)mine.forEach(c=>scene.remove(c));[...lowT,...parked].forEach(a=>a.cars.forEach(c=>scene.remove(c)));ai.forEach(a=>a.cars.forEach(c=>scene.remove(c)));
   mine=buildTrain(k,SF[k]);interiors(k);
@@ -2261,7 +2261,7 @@ function begin(){
   st={s:s0,end:trip.ke,v:0,notch:0,emg:false,cam:0,next:nextStop(from,D,trip.air),door:0,score:0,t:0,sigWait:0,sigGreen:true,sigPassed:false,over:0,run:true,bebas:trip.dep===undefined,hinted:{},horned:{},k,hour,trip,awal:UT(X0),jalur:UT(X0),jejak:[],pilih:null};
   if(trip.biru){st.sigGreen=true;DEST=stations[trip.ke].n.toUpperCase()}
   setupSemboyan(from,!!trip.air);st.need35={i:from};
-  aturKerumunan();
+  aturKerumunan();st.aio=trip.aio;
   setTime(hour);initAudio();$("cover").style.display="none";$("strip").style.display="block";camView();
   const n=stations[st.next].n;say(TR[k].n+" tujuan "+DEST+". Berikutnya: "+n,4);speak("Kereta tujuan "+DEST+". Stasiun berikutnya, "+n);
 }
@@ -2346,11 +2346,11 @@ function bahasa(){
   const i=LG[CFG.lang]||0;document.documentElement.lang=CFG.lang;
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=U[e.dataset.t][i]);
   $("book").innerHTML=BOOK.map(r=>"<div><b>"+(r[0]=="SF"?"":"S.")+r[0]+"</b> "+r[i+1]+"</div>").join("");
-  [...$("sched").options].forEach((o,n)=>o.textContent=tr(TRIPS[n].n));
+  [...$("sched").options].forEach((o,n)=>o.textContent=tr(TRIPS[+o.value].n));
   const B=[["S.35","Pintu","Panto","Darurat","Denah","PINTU","SINYAL","EB"],["Horn","Doors","Panto","Emergency","Map","DOORS","SIGNAL","EB"],["汽笛","ドア","パンタ","非常","配線図","ドア","信号","非常"],["Гудок","Двери","Панто","Экстренно","Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent=tr(CAMS[st.cam||0])}
-const VERSI=58;
+const VERSI=59;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
@@ -2443,6 +2443,8 @@ function step(dt){
   if(st.door>0){st.v=0;st.ac=0;st.door-=dt;crowd[st.next].forEach((p,i)=>{if(st.door<5.8-i*.06){p.position.x-=2*dt*D;if(D>0?p.position.x<2.1:p.position.x>-6.7)p.visible=false}});
     if(st.door<=0){st.door=0;tone(988,.25,0);tone(988,.25,.35);desis(.8,2400,.15,.7);ketuk(1.5,.3);const i=st.next;depart();if(st.run)st.need35={i}}}
   if(st.belok&&D<0&&st.s+MYN*21<L("Tebet")+140)st.belok=false;
+  // dinas All in One: wesel Manggarai diatur otomatis (sekali; tombol Wesel tetap bisa membatalkan)
+  if(st.aio&&!st.otoWesel){if(D>0&&!st.belok&&bisaBiru()&&L("Tebet")+140-st.s<700){st.otoWesel=1;weselBiru()}else if(D<0&&!st.kembali&&bisaMerah()){st.otoWesel=1;weselMerah()}}
   const prev=st.s;st.s=Math.max(SLO,Math.min(SHI,st.s+D*st.v*dt));lewatWesel(prev);
   if(bahayaDepan()){if(!st.emg)say("⛔ Ada kereta di jalur ini! Rem darurat",4);st.emg=true;st.notch=0}
   if(st.v*3.6>(st.hati&&st.t-st.hatiT<25?limitAt(st.s):semLimit(st.s))+3){st.over+=dt;if(st.over>3){st.over=0;add(-25,"Melebihi batas kecepatan")}}else st.over=0;
@@ -2539,6 +2541,12 @@ const TRIPS_BIRU=[
   ["Blue Line · Cikarang → Kp Bandan via Pasar Senen",-1,AKH,KPB],
   ["Blue Line · lingkar penuh: Cikarang → Pasar Senen → Manggarai → Cikarang",-1,AKH,0]];
 for(const[n,d,dari,ke,dep]of TRIPS_BIRU){const t={n:n+(dep?" · "+hm(dep):""),d,dari,ke,dep,biru:true};TRIPS.push(t);const o=document.createElement("option");o.value=TRIPS.length-1;o.textContent=t.n;$("sched").appendChild(o)}
+// All in One: satu dinas lewat dua lintas
+{const aio=[{n:"All in One · Bogor → Manggarai → Kp Bandan → Cikarang",d:1,aio:true},{n:"All in One · Cikarang → Kp Bandan → Manggarai → Bogor",d:-1,dari:AKH,ke:0,biru:true,aio:true}];
+  const sel=$("sched"),lama=[...sel.options],grup=(nama,isi)=>{const g=document.createElement("optgroup");g.label=nama;isi.forEach(o=>g.appendChild(o));sel.appendChild(g)};
+  const baru=aio.map(t=>{TRIPS.push(t);const o=document.createElement("option");o.value=TRIPS.length-1;o.textContent=t.n;return o});
+  grup("All in One (Red + Blue)",baru);grup("Red Line",lama.filter(o=>!TRIPS[+o.value].biru));grup("Blue Line",lama.filter(o=>TRIPS[+o.value].biru));
+  sel.value=baru[0].value}
 // wesel silang di stasiun besar Blue Line
 for(const n of["Bekasi Timur","Bekasi","Cakung","Manggarai","Tanah Abang","Duri","Kampung Bandan","Pasar Senen","Jatinegara"])for(const t of BIRU.filter(q=>q.n===n)){
   WSL.push({id:WSL.length,a:t.s+180,b:t.s+250,dari:UT(0),ke:UT(OTHER),nama:n,silang:true},{id:WSL.length+1,a:t.s+270,b:t.s+340,dari:UT(OTHER),ke:UT(0),nama:n,silang:true})}
