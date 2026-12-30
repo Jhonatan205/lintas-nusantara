@@ -1166,8 +1166,8 @@ const wheelG=new THREE.CylinderGeometry(.43,.43,.14,16);wheelG.rotateZ(Math.PI/2
 const PANTO={1:{kereta:[2,6,8],z:[7.4,-7.4]},2:{kereta:[1,5,9],z:[7.4]}};
 const letakPanto=(k,i)=>PANTO[k]?(PANTO[k].kereta.includes(i)?PANTO[k].z:null):i%3==1?(k===3?[7,-7]:[7.4]):null;
 function pantograf(k,p,car,z0){
-  const type=k==2?"a":k==1||k==3?"d":"b";
-  const frame=type=="a"?0xc2412d:type=="d"?0x7d838a:0x62686f,horn=type=="a"?0x33373c:type=="d"?0xb08d57:0xb5c94a;
+  const type=k==2?"a":k==1?"d":"b";
+  const frame=type=="a"?0xc2412d:type=="d"?0x7d838a:0x62686f,horn=type=="a"?0x33373c:type=="d"?0xb08d57:k==3?0x2fae4a:0xb5c94a;
   const rod=(col,x,z1,y1,z2,y2,t)=>{const m=box(t,t,Math.hypot(z2-z1,y2-y1),col,x,(y1+y2)/2,(z1+z2)/2,p);m.rotation.x=-Math.atan2(y2-y1,z2-z1)};
   const cross=(col,z,y,w,t)=>box(w,t,t,col,0,y,z,p);
   // dudukan di atap + isolator
@@ -1245,6 +1245,30 @@ function muka3D(ser,d,depan,cem,rk,c){
   if(ser===2){box(.05,1.75,.05,0x8d949b,-.66,2.5,Z(-.66,2.5,.02),c);box(.05,.5,.05,0x2a2d31,-.78,2.2,Z(-.78,2.2,.06),c)}
   for(const x of[-1.6,1.6]){box(.12,.4,.22,0x15171a,x,3,d*9.4,c);box(.2,.05,.05,0x15171a,x*.94,3.2,d*9.4,c)}
 }
+let bingkaiG;
+function bogie(c,z0){
+  if(!bingkaiG){const P=[[-1.62,.95],[-1.62,1.09],[-.78,1.11],[-.46,.88],[.46,.88],[.78,1.11],[1.62,1.09],[1.62,.95],[1.32,.93],[.86,.94],[.54,.64],[-.54,.64],[-.86,.94],[-1.32,.93]],sh=new THREE.Shape();
+    P.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));bingkaiG=new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:false});bingkaiG.translate(0,0,-.06);bingkaiG.rotateY(-Math.PI/2)}
+  const sil=(g,col,r,t,x,y,z)=>{const m=new THREE.Mesh(g,M(col));m.scale.set(g===bulatG?r:t,r,g===bulatG?t:r);m.position.set(x,y,z);c.add(m);return m};
+  const tegak=(r,t,col,x,y,z)=>{const m=sil(bulatG,col,r,t,x,y,z);m.rotation.x=Math.PI/2;return m};
+  for(const dz of[-1.1,1.1]){const z=z0+dz;
+    box(2,.11,.11,0x2b2e33,0,.79,z,c);
+    for(const e of[-1,1]){
+      const r=new THREE.Mesh(wheelG,M(0x5d6167));r.position.set(e*.5735,.79,z);c.add(r);
+      const pelek=new THREE.Mesh(wheelG,M(0xaab0b6));pelek.scale.set(.35,.97,.97);pelek.position.set(e*.645,.79,z);c.add(pelek);
+      const muka=new THREE.Mesh(wheelG,M(0x3a3e44));muka.scale.set(.35,.78,.78);muka.position.set(e*.67,.79,z);c.add(muka);
+      const hub=new THREE.Mesh(wheelG,M(0x80858c));hub.scale.set(.6,.34,.34);hub.position.set(e*.69,.79,z);c.add(hub);
+      box(.26,.3,.36,0x474b52,e*1.04,.79,z,c);                                         // kotak gandar
+      const tutup=new THREE.Mesh(wheelG,M(0x9aa1a8));tutup.scale.set(.45,.27,.27);tutup.position.set(e*1.19,.79,z);c.add(tutup);
+      for(let q=0;q<3;q++)tegak(.115,.035,0xb6bcc2,e*1.04,.96+q*.05,z);                 // per primer
+      box(.14,.3,.1,0x1b1d20,e*.6,.8,z+Math.sign(dz)*.47,c)}}                          // blok rem
+  for(const e of[-1,1]){
+    const f=new THREE.Mesh(bingkaiG,M(0x33373d));f.position.set(e*1.04,0,z0);f.castShadow=true;c.add(f);
+    tegak(.27,.2,0x131416,e*1.02,1.02,z0);tegak(.31,.05,0x8a9098,e*1.02,1.135,z0);     // air spring
+    const p=box(.07,.07,.62,0x71767d,e*1.2,.93,z0+.5,c);p.rotation.x=.55;              // peredam
+    box(.09,.34,.09,0x60656c,e*1.2,.92,z0-.34,c)}
+  box(1.9,.2,.62,0x26282b,0,.9,z0,c);box(.9,.34,.9,0x3b3f45,0,.82,z0,c);                // balok tengah & motor
+}
 const tabungG=new THREE.CylinderGeometry(1,1,1,14);tabungG.rotateX(Math.PI/2);
 function tabung(r,len,col,x,y,z,par){const m=new THREE.Mesh(tabungG,M(col));m.scale.set(r,r,len);m.position.set(x,y,z);m.castShadow=true;par.add(m);return m}
 const trainM={},sisiM={};
@@ -1261,13 +1285,11 @@ function buildTrain(k,n){
     if(ser_(k)===1||ser_(k)===2)for(const x of[-1,1])for(const y of[1.3,1.42,1.54,1.66])box(.018,.03,19.3,0xb4b9be,x*(1.47*(k==0||k==3?3:2.9)/2.95+.006),y,0,c);
     for(const x of[-1.05,1.05]){box(.05,.05,17,0x8a9098,x,4.04,0,c);tabung(.035,18.6,0x6b7280,x*1.33,3.74,0,c)}
     for(const x of[-.75,.75])tabung(.2,2.4,0x34383e,x,.95,3.9,c);for(const x of[-.9,.9])box(.95,.55,1.9,ser===3?0x2c4a5a:0x4a5058,x,.95,-3.6,c);
-    for(const z of[-6.8,6.8])for(const x of[-1.16,1.16]){for(const dz of[-.38,.38])for(let q=0;q<4;q++)box(.24,.035,.24,0x9aa1a8,x,1.14+q*.07,z+dz,c);box(.12,.12,1.5,0x5b4636,x,.77,z,c)}
-    for(const z of[-6.8,6.8]){box(2.3,.55,3.4,0x26282b,0,.82,z,c);for(const dz of[-1,1])for(const x of[-.5735,.5735]){const w=new THREE.Mesh(wheelG,M(0x50555c));w.position.set(x,.77,z+dz);c.add(w);box(.2,.2,.2,0x8a9098,x*1.15,.77,z+dz,c)}
-      for(const x of[-1.1,1.1]){box(.2,.22,2.9,0x3d4045,x,1,z,c);box(.45,.32,.8,0x14161a,x,1.18,z,c)}}
+    for(const z of[-6.8,6.8])bogie(c,z);
     if(!last)for(let q=0;q<5;q++){const w=q%2?1.62:1.74;box(w,w+.6,.13,0x23262b,0,2.35,9.8+q*.13,c)}
     for(const z of[-2,1.8])for(const x of[-1,1])box(.55,.55,1.6,ser===3?0x2c4a5a:0x2f3338,x,.95,z,c);
     box(2.5,.6,6,ser===3?0x243c4a:0x3a3e44,0,.95,0,c);if(ser===3)for(const x of[-1.262,1.262])for(const z of[-2.3,-1.1,.1,1.3,2.4]){box(.02,.2,.28,0x9aa1a8,x,1.02,z,c);box(.02,.5,.04,0x14181c,x,.95,z+.5,c)}
-    const zp=letakPanto(k,i);if(zp){const p=new THREE.Group();p.position.set(0,4.4,0);c.add(p);for(const z of zp){const t=new THREE.Group();pantograf(k,t,c,z);[...t.children].forEach(m=>{m.position.z+=z;p.add(m)})}root.userData.panto=p}
+    const zp=letakPanto(k,i);if(zp){const p=new THREE.Group();p.position.set(0,4.4,0);c.add(p);for(const z of zp){const t=new THREE.Group();pantograf(k,t,c,z);[...t.children].forEach(m=>{if(k===3&&z<0){m.position.z*=-1;m.rotation.x*=-1}m.position.z+=z;p.add(m)})}root.userData.panto=p}
     for(const z of ser!==3?[7.18,2.42,-2.34,-7.1]:first||last?[6.3,2.75,-2.15,-7.15].map(v=>first?-v:v):[7.34,2.52,-2.31,-7.25]){const d=box(.02,2.15,1.3,0x07090c,1.475*sx+.015,2.3,z,c);d.visible=false;root.userData.doors.push(d)}
     if(first||last){const z=first?-9.85:9.85;const d=first?-1:1;
       box(.3,.22,.55,0x1b1d20,0,1.05,z+d*.25,c);
@@ -2132,7 +2154,7 @@ function bahasa(){
   const B=[["📯 S.35","🚪 Pintu","⚡ Panto","Darurat","🗺️ Denah","PINTU","SINYAL","EB"],["📯 Horn","🚪 Doors","⚡ Panto","Emergency","🗺️ Map","DOORS","SIGNAL","EB"],["📯 汽笛","🚪 ドア","⚡ パンタ","非常","🗺️ 配線図","ドア","信号","非常"],["📯 Гудок","🚪 Двери","⚡ Панто","Экстренно","🗺️ Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent="🎥 "+tr(CAMS[st.cam||0])}
-const VERSI=48;
+const VERSI=50;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
