@@ -1552,10 +1552,12 @@ function weselDepan(){
   const P=w=>D>0?w.a:w.b,dari=w=>D>0?w.dari:w.ke,ke=w=>D>0?w.ke:w.dari;
   const c=WSL.filter(w=>dari(w).k===st.jalur.k&&(P(w)-st.s)*D>0);if(!c.length)return null;
   const p=c.reduce((m,w)=>(P(w)-m)*D<0?P(w):m,P(c[0])),sama=c.filter(w=>Math.abs(P(w)-p)<1).sort((a,b)=>(ke(b).c===X0)-(ke(a).c===X0));
-  const opsi=st.jalur.x===undefined?[null,...sama]:sama;   // null = lurus
+  const opsi=st.jalur.x===undefined||sama.every(w=>ke(w).x!==undefined&&Math.abs(ke(w).x)>Math.abs(st.jalur.x))?[null,...sama]:sama;   // null = lurus
   const i=st.pilih&&st.pilih.p===p?st.pilih.i%opsi.length:0;
   return{p,opsi,i,w:opsi[i],ke:opsi[i]?ke(opsi[i]):st.jalur,nama:sama[0].nama}}
-function aturWesel(){if(!st.run)return;if(bisaMerah()||st.kembali)return weselMerah();if(bisaBiru())return weselBiru();const w=weselDepan();if(!w)return say("Tidak ada wesel di depan");
+const sebelumLintas=()=>{const w=weselDepan();return !!w&&(D>0?w.p<L("Tebet")+100:w.p>BMG+200)};
+const pilihBiru=()=>bisaBiru()&&!sebelumLintas(),pilihMerah=()=>bisaMerah()&&!sebelumLintas();
+function aturWesel(){if(!st.run)return;if(pilihMerah()||st.kembali)return weselMerah();if(pilihBiru()||st.belok&&D>0)return weselBiru();const w=weselDepan();if(!w)return say("Tidak ada wesel di depan");
   if(w.opsi.length<2)return say("Ujung sepur: hanya bisa keluar ke jalur utama");
   st.pilih={p:w.p,i:(w.i+1)%w.opsi.length};tone(520,.08,0);tone(390,.12,.09);ketuk(.6,.15);const n=weselDepan();say("🔀 Wesel "+n.nama+": "+teksWesel(n),3)}
 function teksWesel(w){const i=LG[CFG.lang]||0,T_=a=>a[i];
@@ -2348,7 +2350,7 @@ function bahasa(){
   const B=[["S.35","Pintu","Panto","Darurat","Denah","PINTU","SINYAL","EB"],["Horn","Doors","Panto","Emergency","Map","DOORS","SIGNAL","EB"],["汽笛","ドア","パンタ","非常","配線図","ドア","信号","非常"],["Гудок","Двери","Панто","Экстренно","Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent=tr(CAMS[st.cam||0])}
-const VERSI=57;
+const VERSI=58;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
@@ -2508,7 +2510,7 @@ function hud(){
   if(st.ruas!==i+":"+D){st.ruas=i+":"+D;st.ruasJarak=Math.max(1,d)}
   $("info").innerHTML="<b>"+T.n+"</b><span class='jr'>"+(d>=0?"Jarak "+(d>=1000?(d/1000).toFixed(1)+" km":d+" m"):"Lewat "+(-d)+" m")+"</span><span class='bar'><i style='width:"+Math.round(100*Math.max(0,Math.min(1,1-d/st.ruasJarak)))+"%'></i></span>"+(st.trip.biru?"Tujuan "+stations[st.trip.ke].n:"Arah "+(D>0?"JAKK":"BOO"))+"<br>Berhenti di SF"+MYN+(st.bebas?"":" · Skor "+st.score)+"<br>"+String(Math.floor((st.hour+(st.t||0)/3600)%24)).padStart(2,"0")+":"+String(Math.floor((st.hour*60+(st.t||0)/60)%60)).padStart(2,"0")+" WIB"+(due!==null?" · jadwal "+hm(due):"")+(x?"<br>⚠️ Perlintasan "+Math.round((x-s)*D)+" m":"");
   {const w=weselDepan(),b=$("wsl"),j=w?Math.round((w.p-s)*D):0;b.hidden=!!(st.trip&&st.trip.air);
-    if(bisaMerah()||st.kembali){b.textContent=st.kembali?"LIN BOGOR ✔":"Lurus · tekan utk Red Line";b.style.borderColor="#e11d28"}else if(bisaBiru()||(st.belok&&D>0)){b.textContent=st.belok?"LIN CIKARANG ✔":"Lurus JAKK · tekan utk Blue Line";b.style.borderColor="#38bdf8"}else b.textContent=w&&j<900?""+teksWesel(w)+" · "+j+" m":"Wesel";b.style.borderColor=w&&w.w&&j<900?"#f59e0b":""}
+    if(pilihMerah()||st.kembali){b.textContent=st.kembali?"LIN BOGOR ✔":"Lurus · tekan utk Red Line";b.style.borderColor="#e11d28"}else if(pilihBiru()||(st.belok&&D>0)){b.textContent=st.belok?"LIN CIKARANG ✔":"Lurus JAKK · tekan utk Blue Line";b.style.borderColor="#38bdf8"}else b.textContent=w&&j<900?""+teksWesel(w)+" · "+j+" m":"Wesel";b.style.borderColor=w&&w.w&&j<900?"#f59e0b":""}
   gambarTuas();document.body.classList.toggle("kabin",st.cam==1);$("fps").value&&($("info").innerHTML+=" · "+Math.round(1/rata)+" fps");
 }
 // ===== Blue Line (Lin Cikarang) lingkar penuh: Cikarang → Manggarai → Kampung Bandan → Pasar Senen → Cikarang =====
@@ -2555,6 +2557,7 @@ const EKSTRA=[];
     EKSTRA.push([t.s-400,t.s+150,xs,0,t.n==="Pasar Senen"?12:0])});
   // Rajawali - Kemayoran: empat jalur
   const a=BIRU[iB("Rajawali")].s-600,b=BIRU[iB("Kemayoran")].s+400;for(const x of[11,15.8])lurus(a,b,x);EKSTRA.push([a,b,[11,15.8]])}
+const BR_TANGGA={};
 const EMPLASEMEN={
   "Tanah Abang":{pl:[[3.9,4.2,1.1],[-8.5,4.2,1.1],[16.3,4.2,1.1],[-20.9,4.2,1.1]],xs:[7.8,-12.4,12.4,-17]},
   "Duri":{pl:[[3.9,4.2,1.1],[-8.5,4.2,1.1],[16.3,4.2,1.1]],xs:[7.8,-12.4,12.4]},
@@ -2565,12 +2568,32 @@ const EMPLASEMEN={
   "Cikarang":{pl:[[3.9,4.2,1.1],[-8.5,4.2,1.1],[16.3,4.2,1.1]],xs:[7.8,-12.4,12.4,20.2,-17,-21.6]}};
 BIRU.forEach((t,i)=>{const e=EMPLASEMEN[t.n];if(!e)return;const lurus=(a,b,x)=>{for(let u=a;u<b;u+=1200)SEG.push({a:u,b:u,x1:x,x2:x,e:Math.min(b,u+1200),rata:true})};
   for(const x of e.isi||e.xs)lurus(t.s-420,t.s+170,x);
-  {const xs=e.isi||e.xs;for(const sisi of[1,-1]){let dari=sisi>0?0:OTHER;for(const x of xs.filter(x=>x*sisi>0).sort((a,b)=>(a-b)*sisi)){
-    SEG.push({a:t.s-510,b:t.s-420,x1:dari,x2:x,e:t.s-420,rata:true},{a:t.s+170,b:t.s+260,x1:x,x2:dari,e:t.s+260,rata:true});dari=x}}}
+  {const xs=e.isi||e.xs;let dalam=1;for(const sisi of[1,-1]){const d=xs.filter(x=>x*sisi>0).sort((a,b)=>(a-b)*sisi),n=d.length;dalam=Math.max(dalam,n);let dari=sisi>0?0:OTHER;
+    d.forEach((x,k)=>{const a=t.s-420-90*(n-k),b=a+90,c=t.s+170+90*(n-1-k),u=c+90,asal=k?SP(dari):UT(dari),tuju=SP(x);
+      SEG.push({a,b,x1:dari,x2:x,e:t.s-420,rata:true},{a:c,b:u,x1:x,x2:dari,e:u,rata:true});if(c>t.s+170)SEG.push({a:t.s+170,b:t.s+170,x1:x,x2:x,e:c,rata:true});
+      WSL.push({id:WSL.length,a,b,dari:asal,ke:tuju,nama:t.n},{id:WSL.length+1,a:c,b:u,dari:tuju,ke:asal,nama:t.n});dari=x})}
+    (BR_TANGGA[i]=dalam)}
   // sambung jalur dwiganda sepanjang peron
   if(t.n==="Jatinegara")for(const x of[11,15.8])i===JNG?lurus(t.s,t.s+170,x):lurus(t.s-420,t.s,x);
-  EKSTRA.push([t.s-420,t.s+170,e.xs,t.n==="Jatinegara"?14:t.n==="Bekasi"?(i<JNG?16:8):0,t.n==="Bekasi"?(i<JNG?10:18):0])});
+  EKSTRA.push([t.s-420-90*BR_TANGGA[i],t.s+170+90*BR_TANGGA[i],e.xs,t.n==="Jatinegara"?14:t.n==="Bekasi"?(i<JNG?16:8):0,t.n==="Bekasi"?(i<JNG?10:18):0])});
 EKSTRA.push([BMG-960,BMG+960,[],105,100]);   // jauhkan rumah dari emplasemen Manggarai
+// Pasar Senen & Rajawali-Kemayoran: jalur tambahan ikut bisa dipilih
+for(const t of BIRU.filter(q=>q.n==="Pasar Senen"))for(const x of[9.6,14.2])WSL.push({id:WSL.length,a:t.s-400,b:t.s-290,dari:UT(0),ke:SP(x),nama:t.n},{id:WSL.length+1,a:t.s+40,b:t.s+150,dari:SP(x),ke:UT(0),nama:t.n});
+{const a=BIRU[iB("Rajawali")].s-600,b=BIRU[iB("Kemayoran")].s+400;for(const x of[11,15.8]){SEG.push({a:a-90,b:a,x1:0,x2:x,e:a,rata:true},{a:b,b:b+90,x1:x,x2:0,e:b+90,rata:true});
+  WSL.push({id:WSL.length,a:a-90,b:a,dari:UT(0),ke:SP(x),nama:"Rajawali"},{id:WSL.length+1,a:b,b:b+90,dari:SP(x),ke:UT(0),nama:"Kemayoran"})}}
+// Manggarai atas: 4 jalur layang
+for(const[c,x]of[[0,8.6],[OTHER,-12.6]])WSL.push({id:WSL.length,a:MG-430,b:MG-310,dari:UT(c),ke:SP(x),nama:"Manggarai"},{id:WSL.length+1,a:MG+40,b:MG+160,dari:SP(x),ke:UT(c),nama:"Manggarai"});
+// wesel silang lama digeser ke luar tangga wesel emplasemen
+BIRU.forEach((t,i)=>{const n=BR_TANGGA[i];if(n)for(const w of WSL)if(w.silang&&w.a-t.s>=180&&w.a-t.s<=270){w.a+=90*n;w.b+=90*n}});
+// wesel silang dua arah: setelah tiap stasiun, plus di tengah petak yang panjang
+{const coba=(q,nama,min,maks)=>{if(q<min||q+160>maks)return;
+    if(WSL.some(w=>w.a<q+175&&w.b>q-15))return;
+    if(LEBAR.some(g=>Math.abs(q+80-g.s)<(g.rata?(g.s===BMG?1100:700):g.pulau?250:520)))return;
+    if(q+160>TB-600&&q<MG+200&&q>0)return;
+    WSL.push({id:WSL.length,a:q,b:q+70,dari:UT(0),ke:UT(OTHER),nama,silang:true},{id:WSL.length+1,a:q+90,b:q+160,dari:UT(OTHER),ke:UT(0),nama,silang:true})};
+  for(const[daftar,min,maks]of[[stations,L("Bogor")+500,L("Jakarta Kota")-650],[BIRU,Math.min(...BIRU.map(t=>t.s))+350,Math.max(...BIRU.map(t=>t.s))-350]]){
+    const u=[...daftar].sort((a,b)=>a.s-b.s);u.forEach((t,i)=>{coba(t.s+180,t.n,min,maks);const v=u[i+1];if(v)for(let k=1,n=Math.floor((v.s-t.s)/900);k<=n;k++)coba(t.s+(v.s-t.s)*k/(n+1)-80,t.n+" - "+v.n,min,maks)})}
+  for(const w of WSL)for(const l of[w.dari,w.ke])LAJUR[l.k]=l}
 const ekstraAt=s=>EKSTRA.find(e=>s>=e[0]&&s<=e[1]);
 // jalur dwiganda (kereta jarak jauh) Jatinegara - Bekasi, di sisi timur
 {const rata=(a,b,x)=>{SEG.push({a,b:a,x1:x,x2:x,e:b,rata:true})};
