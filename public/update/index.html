@@ -424,9 +424,9 @@ ground.receiveShadow=true;ground.rotation.x=-Math.PI/2;ground.position.set(0,-.6
 // rel ganda, bantalan beton, balas, tiang LAA
 const DBS=L("Depok Baru"),FO=DBS+230;   // flyover Arif Rahman Hakim, utara stasiun (posisi perkiraan)
 const BOO=L("Bogor"),CLT=L("Cilebut"),BJD=L("Bojonggede"),CTA=L("Citayam");
-const FLY=[[FO,19,12],[BOO+1700,19,12],[BJD-40,6,5],[CLT+25,6,5]];   // [s, bebas bangunan, bebas portal LAA]
+const FLY=[[FO,19,12],[BOO+1700,19,12],[BJD-40,6,5],[CLT+25,6,5],[BOO+3900,14,12]];   // [s, bebas bangunan, bebas portal LAA]
 // [dari, sampai, sisi]: kawasan yang diisi bangunan khusus, bukan rumah acak
-const ZONA=[[L("Manggarai")+180,L("Manggarai")+860,-1],[DBS-290,DBS+60,1],[BOO-300,BOO+90,1],[CTA-250,CTA+40,1],[BJD-260,BJD+30,1],[BOO+1675,BOO+1725,1],[BOO+1675,BOO+1725,-1]];
+const ZONA=[[BOO-640,BOO+90,-1],[BOO+3880,BOO+3920,1],[BOO+3880,BOO+3920,-1],[L("Manggarai")+180,L("Manggarai")+860,-1],[DBS-290,DBS+60,1],[BOO-300,BOO+90,1],[CTA-250,CTA+40,1],[BJD-260,BJD+30,1],[BOO+1675,BOO+1725,1],[BOO+1675,BOO+1725,-1]];
 const nearSt=s=>SEMUA_ST.some(t=>s>t.s-275&&s<t.s+30),nearX=s=>crossings.some(c=>Math.abs(s-c)<13);
 // fasad rumah kampung: cat luntur, pintu kayu, jendela berteralis, jemuran; peta nyala malam terpisah
 const winN=[0,1].map(tingkat=>tex(128,128,g=>{g.fillStyle="#000";g.fillRect(0,0,128,128);g.fillStyle="#ffd98a";
@@ -798,7 +798,7 @@ function gen(n){
   cabang(n*CH,n*CH+CH);portalCab(n*CH,n*CH+CH);yard(n*CH,n*CH+CH);const A=n*CH,B=A+CH;
   for(const e of EXT){const g=lay(RED_ST.find(t=>t.s+150===e[1]).n);
     for(let s=Math.max(A,e[0])+2;s<Math.min(B,e[1]);s+=4)cube("ker",0x857d73,s,(e[2]+e[3])/2,-.575,e[3]-e[2]+1,.05,4.1);
-    if(g.end&&A<=e[0]+15&&e[0]+15<B)for(const x of[...g.tr.filter(x=>x!==0),g.e!==undefined?mainX(e[0]+15,0):0,OTHER]){cube("badug",0xf2c200,e[0]+15,x,.1,2.2,1.5,.6);cube("badr",0xc0202a,e[0]+15,x,.95,.3,.3,.3)}}
+    if(g.end&&A<=e[0]+15&&e[0]+15<B)for(const x of[...g.tr.filter(x=>x!==0),g.e!==undefined&&!g.end?mainX(e[0]+15,0):0,OTHER]){cube("badug",0xf2c200,e[0]+15,x,.1,2.2,1.5,.6);cube("badr",0xc0202a,e[0]+15,x,.95,.3,.3,.3)}}
 if(A<END+60)for(let s=A;s<B&&s<=L("Jakarta Kota")+2;s+=4){
   const h=cy(s);
   {const a=mainX(s,0),b=mainX(s,OTHER);put("bal",balG,balM,s,cx(s)+(a+b)/2,h-.14,-s,-yaw(s),a-b+5.4,.3,4.1);if(h<.1)put("tanahT",boxG,tanahM,s,cx(s)+(a+b)/2,h-.586,-s,-yaw(s),a-b+9.6,.02,4.1)}split(s,h);
@@ -1134,6 +1134,36 @@ jalanLayang(BOO+1700,"FLYOVER RE MARTADINATA");
     const dome=new THREE.Mesh(new THREE.SphereGeometry(8,18,10,0,Math.PI*2,0,Math.PI/2),M(0x1f8a5f));dome.position.set(66,7.8,0);m.add(dome);box(.2,3,.2,0xc7a232,66,17,0,m);
     for(const z of[-17,17]){box(2,24,2,0xf1ede0,54,11.4,z,m);box(2.8,.5,2.8,0x1f8a5f,54,20,z,m);box(1.2,2,1.2,0x1f8a5f,54,24.2,z,m)}
     papan(m,"MASJID AGUNG BOGOR","#0a5c36",52.8,5.6,0,14)}
+}
+// Bogor Paledang, sepur ke Sukabumi, skybridge, pintu barat (posisi perkiraan; hanya pemandangan)
+{const papan=(o,txt,bg,x,y,z,w,ry)=>{const m=sign(txt,bg,w,w/8);m.position.set(x,y,z);m.rotation.y=ry||0;o.add(m)};
+  const Z=BOO-285,belok=(u,a,b)=>a+(b-a)*smooth((Z+60-u)/150);                     // u = posisi s; dari emplasemen ke Paledang
+  const rel=(a,b,fx)=>{for(let u=a;u>b;u-=4){const x0=fx(u),x1=fx(u-4),q=at(u-2),x=(x0+x1)/2,p=new THREE.Group();p.position.x=x;p.rotation.y=-Math.atan2(x1-x0,4);q.add(p);
+      box(3,.12,4.15,0x857d73,0,-.55,0,p);for(const z of[-1.5,-.5,.5,1.5])box(2.1,.1,.26,0x8a867d,0,-.45,z,p);for(const e of[-.5735,.5735])box(.07,.15,4.15,0x6e5a4c,e,-.32,0,p)}};
+  const X3=mainX(BOO+35,0);
+  rel(Z+62,Z-286,u=>belok(u,X3,-44));                            // sepur 1 Paledang
+  rel(Z-90,Z-286,()=>-48.6);                                         // sepur 2
+  rel(Z-100,Z-240,()=>-58);                                           // sepur badug
+  {const b=at(Z-242);box(2,.9,.5,0xf2c200,-58,0,0,b);box(1.7,.3,.55,0xc0202a,-58,.35,0,b)}
+  for(let u=Z-103;u>Z-243;u-=8){const q=at(u-4);
+    for(const[x,w]of[[-40,3.6],[-53.3,4.6]]){box(w,1.1,8.1,0xc8c3b8,x,.5,0,q);for(const e of[-1,1])box(.3,1.12,8.1,0xf2c200,x+e*(w/2-.15),.51,0,q);
+      box(.2,3.4,.2,0x6b7280,x,2.75,0,q);box(w+.4,.16,8.1,0x9aa3ad,x,4.45,0,q)}}
+  {const q=at(Z-175);box(7,4.6,30,0xf3ead6,-33,1.7,0,q);box(7.8,.6,31,0x9c4a35,-33,4.3,0,q);papan(q,"STASIUN BOGOR PALEDANG","#0f2a6b",-29.4,3.4,0,13,Math.PI/2)}
+  // Jalan Kapten Muslihat di antara dua stasiun
+  {const q=at(Z-20);box(130,.06,13,0x45464b,-10,-.66,0,q);papan(q,"JL. KAPTEN MUSLIHAT","#0a5c36",-52,2.6,6.8,9);box(.14,2.8,.14,0x6b7280,-52,.7,6.8,q)}
+  // skybridge Paledang - peron Bogor
+  {const Y=8.4,deck=(q,x0,x1)=>{box(x1-x0,.3,3,0x9aa1a8,(x0+x1)/2,Y,0,q);for(const z of[-1.5,1.5])box(x1-x0,1.1,.1,0x7fb7c9,(x0+x1)/2,Y+.7,z,q);box(x1-x0,.18,3.4,0xf2f2ee,(x0+x1)/2,Y+2.7,0,q)};
+    const u=at(BOO-230);deck(u,-42,-8.6);for(const x of[-42,-29,-8.6])box(.4,Y+.6,.4,0x6b7280,x,(Y-.6)/2,0,u);papan(u,"SKYBRIDGE BOGOR PALEDANG","#0f2a6b",-24,Y-.55,1.6,12);
+    for(let v=BOO-234;v>Z-118;v-=8){const q=at(v-4);box(3,.3,8.1,0x9aa1a8,-40.5,Y,0,q);for(const e of[-1.5,1.5])box(.1,1.1,8.1,0x7fb7c9,-40.5+e,Y+.7,0,q);box(3.4,.18,8.1,0xf2f2ee,-40.5,Y+2.7,0,q);
+      if((BOO-v)%24==2)box(.4,Y+.6,.4,0x6b7280,-40.5,(Y-.6)/2,0,q)}}
+  // pintu barat
+  {const q=at(BOO-100);box(9,5.4,26,0xf4f1e6,-39,2.1,0,q);box(10,.6,27,0x9c4a35,-39,5.1,0,q);for(const z of[-8,0,8])box(.2,3.4,4,0x3b4a3f,-34.4,1.5,z,q);
+    papan(q,"PINTU BARAT · JL. MAYOR OKING","#3a2a1a",-34.3,4.3,0,15,Math.PI/2)}
+  // Jalan Tol Lingkar Luar Bogor melintas di atas rel
+  {const q=at(BOO+3900),Y=11;box(130,1.3,13,0xaaa79f,0,Y,0,q);box(130,.08,11,0x45464b,0,Y+.7,0,q);for(const z of[-6.3,6.3])box(130,1,.35,0xd6d0c2,0,Y+1.15,z,q);
+    for(const x of[-30,-14,14,30])box(2.2,Y,3.4,0x9a968d,x,(Y-1.2)/2,0,q);for(const z of[-6.55,6.55])papan(q,"TOL LINGKAR LUAR BOGOR","#0f2a6b",0,Y,z,13,z>0?0:Math.PI)}
+  // Bojonggede: tangga terowongan penyeberangan di kedua peron
+  {const q=at(BJD-205);for(const[x,w]of[[4,2.4],[-8.4,2]]){box(w,.1,6,0x3a3f45,x,1.16,0,q);for(const e of[-1,1])box(.1,1,6,0x9aa1a8,x+e*w/2,1.65,0,q);box(w+.2,.15,.2,0xf2c200,x,2.2,3,q)}}
 }
 // landmark sekitar rel (posisi perkiraan)
 {const TB=L("Tebet");let g=at(TB+34);box(64,.8,11,0x9a968d,-2,9.4,0,g);for(const e of[-5.3,5.3])box(64,1,.3,0xd6d0c2,-2,10.3,e,g);for(const x of[-22,13,30])box(1.6,9,2.4,0xaaa79f,x,4.5,0,g);
@@ -2384,7 +2414,7 @@ function bahasa(){
   const B=[["S.35","Pintu","Panto","Darurat","Denah","PINTU","SINYAL","EB"],["Horn","Doors","Panto","Emergency","Map","DOORS","SIGNAL","EB"],["汽笛","ドア","パンタ","非常","配線図","ドア","信号","非常"],["Гудок","Двери","Панто","Экстренно","Схема","ДВЕРИ","СИГН","ЭТ"]][i];
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent=tr(CAMS[st.cam||0])}
-const VERSI=61;
+const VERSI=62;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
