@@ -1387,7 +1387,7 @@ const wheelG=new THREE.CylinderGeometry(.43,.43,.14,16);wheelG.rotateZ(Math.PI/2
 const PANTO={0:{kereta:[1,3,5],z:[6.3]},1:{kereta:[2,6,8],z:[7.4,-7.4]},2:{kereta:[1,5,9],z:[7.4]},5:{kereta:[1,4,7,10],z:[7.4]}};
 const letakPanto=(k,i)=>PANTO[k]?(PANTO[k].kereta.includes(i)?PANTO[k].z:null):i%3==1?(k===3?[7,-7]:[7.4]):null;
 function pantograf(k,p,car,z0){
-  const type=k==2?"a":k==1?"d":"b";
+  const type=k==2?"a":k==1||k===5?"d":"b";
   const frame=k===5?0xd9dbd9:type=="a"?0xc2412d:type=="d"?0x7d838a:0x62686f,horn=k===5?0x3b3f45:type=="a"?0x33373c:type=="d"?0xb08d57:k==3?0x2fae4a:0xb5c94a;
   const rod=(col,x,z1,y1,z2,y2,t)=>{const m=box(t,t,Math.hypot(z2-z1,y2-y1),col,x,(y1+y2)/2,(z1+z2)/2,p);m.rotation.x=-Math.atan2(y2-y1,z2-z1)};
   const cross=(col,z,y,w,t)=>box(w,t,t,col,0,y,z,p);
@@ -2539,7 +2539,7 @@ function bahasa(){
   document.querySelectorAll("#tl small,#bl small").forEach((e,n)=>e.textContent=[["TRAKSI","REM"],["POWER","BRAKE"],["力行","ブレーキ"],["ТЯГА","ТОРМОЗ"]][i][n]);
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent=tr(CAMS[st.cam||0])}
-const VERSI=64;
+const VERSI=65;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
