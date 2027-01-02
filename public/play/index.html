@@ -538,7 +538,7 @@ function manggarai(s){
   if(Math.abs(s-(L("Tebet")+62))<12)return;
   for(const side of[-1,1])for(let r=0;r<8;r++){
     const off=side*((side>0?(s>MG-800&&s<MG-420?68:16):(s>MG-700?134:58))+r*7+rnd()*2),h=2.4+rnd()*1.4+(rnd()<.14?3:0),w=4.5+rnd()*2.5,d=5+rnd()*2.5,c=R2[rnd()*6|0],wc=W2[rnd()*6|0],x=cx(s)+off,ry=-yaw(s)+(rnd()-.5)*.5;
-    if(kena(s,off,w*.9+.8))continue;
+    if(kena(s,off,w*.9+.8)||side>0&&s>MG-250&&s<MG-50&&off<52)continue;
     put("kw"+wc,boxG,M(wc),s,x,h/2-.5,-s,ry,w,h,d);put("kr"+c,pelanaG,atap(c),s,x,h-.55,-s,ry,w+.6,1.2,d+.5);
     if(rnd()<.07)cube("toren",0xe8761c,s,off+1.5,h+1,1,1.1,1);
     if(rnd()<.06)tree(s,off+3.5,false)}
@@ -856,10 +856,15 @@ for(let s=A;s<B&&s<Math.min(END,L("Jakarta Kota"));s+=4){const u=((s%40)+40)%40/
 
 seed=11+Math.abs(n+3)*977;
 for(let s=A;s<B&&s<END+40;s+=7){
+  if(Math.abs(s-(MG+374))<44||Math.abs(s-(L("Cikini")-335))<22)continue;
   if(s>L("Tebet")+20&&s<MG+300){manggarai(s);petakTebet(s);if(s>MG+180)for(let k=0;k<3;k++)house(s,-58-k*18-rnd()*6);continue}
   const br=s<0,city=br?s>BIRU[iB("Bekasi")].s-900&&s<BIRU[BIRU.length-6].s:s>L("Depok")-500&&s<L("Depok Baru")+400||s>L("Pasar Minggu")-300,forest=s>L("Pondok Cina")+60&&s<L("Universitas Pancasila")-200,open=br?s<BIRU[iB("Tambun")].s||s>BIRU[BIRU.length-4].s:s>L("Cilebut")&&s<L("Citayam")-300;
   if(FLY.some(f=>Math.abs(s-f[0])<f[1])||Math.abs(s-(L("Jayakarta")-92))<15)continue;
+  const CK=L("Cikini");
+  if(!br&&s>MG+300&&s<CK+200&&CFG.gfx!=="low")for(const e of[-1,1])for(let i=0;i<2;i++){if(e<0&&(s<MG+860&&i===0||Math.abs(s+3.5-(MG+822))<28))continue;house(s+3.5,e*(30+i*9+acak(s,i+e+7)*3))}
   for(const side of[-1,1]){
+    if(side<0&&!br&&s>CK-312&&s<CK+60){house(s,-29-rnd()*4);house(s,-42-rnd()*8);continue}
+    if(side<0&&!br&&Math.abs(s-(MG+822))<24)continue;
     if(side<0&&s>MG+180&&s<MG+860){house(s,-58-rnd()*6);house(s,-72-rnd()*10);house(s,-92-rnd()*30);if(rnd()<.5)tree(s,-66-rnd()*60);continue}   // kampung di barat tanjakan
     if(ZONA.some(z=>z[2]===side&&s>z[0]&&s<z[1]))continue;
     const ex=extAt(s),dd=br&&side>0&&(s<BIRU[JNG].s+200||s>BIRU[JNG2].s-200),kanal=br&&side<0&&s>BIRU[iB("Manggarai")].s&&s<BIRU[iB("Tanah Abang")].s,ek=br&&ekstraAt(s),jauh=ek?(side<0?Math.min(0,...ek[2])-7-(ek[3]||0):Math.max(0,...ek[2])+7+(ek[4]||0)):0,base=ex?(side<0?ex[2]-7:ex[3]+7):side<0?(kanal?-40:Math.min(-13,jauh)):Math.max(dd?22:9,jauh);
@@ -870,7 +875,7 @@ for(let s=A;s<B&&s<END+40;s+=7){
     if(rnd()<(open?.25:.7))house(s,base+side*(16+rnd()*14));
     if(rnd()<.45)tree(s,base+side*(near?17:8)+side*rnd()*45);
     if(open&&rnd()<.35)cube("sawah",rnd()<.6?0x86b83c:0xc2b34e,s,side*(38+rnd()*30),-.52,22,.1,9);
-    if(city&&((s%42)+42)%42<7&&(!br||s>BIRU[iB("Matraman")].s&&s<BIRU[iB("Tanah Abang")].s+600))cube("tower"+Math.abs(s%3),[0xaab4c0,0xd9d2c5,0x8fa6b8][Math.abs(s%3)|0],s,side*(48+rnd()*45+(ex?36:0)),9,11,20+rnd()*26,11);
+    if(city&&((s%42)+42)%42<7&&(!br||s>BIRU[iB("Matraman")].s&&s<BIRU[iB("Tanah Abang")].s+600)){const o=side*(48+rnd()*45+(ex?36:0)),t=20+rnd()*26;cube("tower"+Math.abs(s%3),[0xaab4c0,0xd9d2c5,0x8fa6b8][Math.abs(s%3)|0],s,o,9,11,t,11);for(let y=2.4;y<9+t/2-1.4;y+=3.2)cube("jdl",0x41566b,s,o,y,11.12,1.3,11.12)}
     if(!city&&!open&&rnd()<.25)house(s,base+side*(32+rnd()*20));
   }
   if(br&&!nearSt(s)&&(s<BIRU[iB("Bekasi Timur")].s)&&((s%70)+70)%70<7){cube("pabrik",[0xb9c2c9,0x8da0ad,0xd9d2c5][Math.abs(s/70|0)%3],s,(((s%140)+140)%140<70?-1:1)*(48+rnd()*25),3,26,7,40)}
@@ -1208,6 +1213,52 @@ jalanLayang(BOO+1700,"FLYOVER RE MARTADINATA");
   // pos polisi di selatan stasiun
   {const u=at(TB-285);box(4,2.8,3.4,0xf4f4f0,10.5,.9,0,u);box(4.1,.5,3.5,0x1e3a8a,10.5,1.6,0,u);box(4.6,.25,4,0x4b5563,10.5,2.45,0,u);const n=sign("POS POLISI","#1e3a8a",3,.6);n.position.set(8.4,2,0);n.rotation.y=-Math.PI/2;u.add(n)}
   g=at(L("Manggarai")+70);g.position.y=0;box(46,23.7,60,0xd8c7b0,-190,11.15,0,g);for(let y=5;y<22;y+=4)box(46.2,1.3,58,0x45607a,-190,y,0,g);{const n=sign("PASARAYA MANGGARAI","#8a1c1c",26,3);n.position.set(-166.8,24.5,0);n.rotation.y=Math.PI/2;g.add(n)}
+  {const M0=L("Manggarai"),CK=L("Cikini"),
+    q=s=>{const u=at(s);u.position.y=0;return u},
+    papan=(u,t,w,c,x,y,z,ry)=>{const n=sign(t,c,w,Math.max(.8,w/9));n.position.set(x,y,z);n.rotation.y=ry||0;u.add(n);return n},
+    mobil=(u,x,z,i)=>{const w=[0xc0202a,0xe8e8e8,0x1d4ed8,0x222222,0xf2c200,0x0ea5e9][i%6];box(3.8,.8,1.8,w,x,.2,z,u);box(2,.65,1.7,0x35424f,x-.2,.9,z,u)},
+    jalan=(u,x1,x2,lebar,nama)=>{const c=(x1+x2)/2,p=x2-x1;box(p,.08,lebar,0x3a3d41,c,-.5,0,u);for(let x=x1+3;x<x2-2;x+=7)box(2.6,.02,.16,0xeeeeee,x,-.45,0,u);
+      for(const e of[-1,1])box(p,.22,1.6,0xb8b3a8,c,-.45,e*(lebar/2+.8),u);for(let i=0;i<p/22;i++){const x=x1+10+i*22;if(Math.abs(x+2)>14)mobil(u,x,(i%2?1:-1)*lebar/4,i)}
+      for(const x of[x1+26,x2-26]){box(.16,3.4,.16,0x6b7280,x,1.2,lebar/2+1.2,u);papan(u,nama,7,"#0a5c36",x,3.2,lebar/2+1.2)}};
+  // Kali Ciliwung & pintu air Manggarai
+  {const u=q(M0+390);box(300,.06,30,0x4f5a45,0,-.52,0,u);for(const z of[-15.8,15.8])box(300,1.1,1.4,0x9a968d,0,-.1,z,u);
+    for(let i=0;i<70;i++){const x=-145+i*4.2;box(1+acak(i,3)*3.5,.012,.12,0x66735a,x,-.485,-12+acak(i,7)*24,u)}
+    const px=52;box(3,1.6,30,0xaaa79f,px,.3,0,u);box(3.4,.3,30.4,0x6b7280,px,3.6,0,u);for(let z=-12;z<=12;z+=6){box(2.6,4.6,1.2,0xd6d0c2,px,1.8,z,u);box(.4,2.4,4.2,0x1d4ed8,px,.7,z+3,u)}
+    box(3,4.4,3,0xbcb8af,px,1.6,-13,u);box(5,3,4.4,0xf1ede0,px,5.2,-13,u);box(5.8,.4,5,0xa8482c,px,6.9,-13,u);papan(u,"PINTU AIR MANGGARAI",12,"#1e3a8a",px+1.9,4.6,0,Math.PI/2)}
+  // Jalan Tambak + stasiun LRT Jakarta Manggarai (beroperasi sejak September 2026)
+  {const u=q(M0+355);jalan(u,-120,150,9,"Jl. TAMBAK");
+    box(122,1,6,0xc9c5bd,89,9,-9,u);for(const e of[-2.6,2.6])box(122,.5,.3,0xf26b21,89,9.7,-9+e,u);
+    for(let x=34;x<150;x+=22){box(1.4,9,1.8,0xbcb8af,x,4,-9,u);box(2,.6,5,0xaaa79f,x,8.2,-9,u)}
+    box(46,.6,12,0x8a8f94,55,9.6,-9,u);box(48,.35,13,0xf4f6f8,55,15,-9,u);box(48,.5,13.2,0xf26b21,55,14.6,-9,u);
+    for(let x=33;x<=77;x+=11)for(const z of[-14.8,-3.2])box(.3,5.2,.3,0xdfe3e8,x,12.2,z,u);
+    for(const x of[46,65]){box(18,2.7,2.5,0xeef1f4,x,11.3,-9,u);box(18.1,.9,2.56,0x2f4f66,x,11.7,-9,u);box(18.1,.35,2.56,0xd8232a,x,10.4,-9,u)}
+    papan(u,"STASIUN LRT MANGGARAI",18,"#c2410c",55,13.6,-2.3)}
+  // Jalan Proklamasi & Tugu Proklamasi di sisi barat
+  {const u=q(M0+822);box(54,.08,40,0x5f7a34,-48,-.5,0,u);box(20,.1,20,0xcfc8ba,-48,-.47,0,u);box(1.4,13,1.4,0xe8e2d4,-56,6,0,u);box(.5,2.4,.9,0xd4a017,-56,13.6,0,u).rotation.z=.5;
+    for(const z of[-2.2,2.2]){box(2,1,2,0x8d877a,-49,0,z,u);box(.8,2.6,.6,0x2f2a24,-49,1.8,z,u);box(.55,.55,.55,0x2f2a24,-49,3.4,z,u)}
+    box(1,3,8,0x2b2b2b,-52.5,1,0,u);papan(u,"TUGU PROKLAMASI",10,"#7f1d1d",-37,1.6,0,Math.PI/2);for(const x of[-71,-64,-30])for(const z of[-16,0,16]){box(.4,3,.4,0x5b4532,x,1,z,u);const m=new THREE.Mesh(leafG,daun(0x34602a));m.position.set(x,3.7,z);m.scale.set(2.6,2,2.6);m.castShadow=true;u.add(m)}}
+  // Jalan Diponegoro: bioskop Metropole (Megaria) di barat, RSCM di timur
+  {const u=q(CK-335);jalan(u,-130,130,13,"Jl. DIPONEGORO");box(130,.25,.8,0x3c896d,-80,-.4,0,u);box(110,.25,.8,0x3c896d,70,-.4,0,u);
+    const b=q(CK-368);box(22,9,18,0xf1ead8,-36,4,0,b);box(23,.5,19,0xd9d2c5,-36,8.8,0,b);box(2,13,5,0xf1ead8,-25.5,6,4,b);for(let y=1.5;y<8;y+=2.6)box(.2,.5,18.1,0x8a8574,-24.9,y,0,b);
+    box(4,.3,12,0x8a1c1c,-23,3,0,b);papan(b,"METROPOLE XXI",12,"#8a1c1c",-24.4,6.6,-3,Math.PI/2);papan(b,"MEGARIA",5,"#1e3a8a",-24.4,11,4,Math.PI/2);
+    const r=q(CK-372);box(40,11,20,0xe9e6dc,44,5,0,r);box(41,.8,21,0xa8482c,44,10.9,0,r);for(let y=2;y<10;y+=3)box(40.1,1.2,20.1,0x35506a,44,y,0,r);papan(r,"RSUPN CIPTO MANGUNKUSUMO",19,"#14532d",23.8,8.4,0,-Math.PI/2)}
+  // Jalan Pegangsaan Timur di sisi barat Stasiun Cikini, dengan pelican crossing
+  for(let s=CK-308;s<CK+60;s+=12){const u=q(s+6),i=(s-CK+308)/12|0;box(8,.08,12.2,0x3a3d41,-19,-.5,0,u);box(.16,.02,3,0xeeeeee,-19,-.45,0,u);box(1.6,.22,12.2,0xb8b3a8,-14,-.45,0,u);box(1.6,.22,12.2,0xb8b3a8,-24,-.45,0,u);
+    for(let z=-5;z<=5;z+=2)box(.1,1.4,.1,0x4b5563,-13.3,.1,z,u);box(.08,.1,12,0x4b5563,-13.3,.8,0,u);
+    if(i%3===0)mobil(u,-17,0,i),u.children.slice(-2).forEach(m=>m.rotation.y=Math.PI/2);if(i%6===1){box(.14,4,.14,0x6b7280,-14.2,1.5,0,u);papan(u,"Jl. PEGANGSAAN TIMUR",7,"#0a5c36",-14.2,3.6,0,Math.PI/2)}}
+  {const u=q(CK-130);for(let x=-22.4;x<-15;x+=1.4)box(.7,.02,4,0xffffff,x,-.44,0,u);for(const x of[-23.6,-14.6]){box(.16,3.6,.16,0x222222,x,1.3,2.4,u);box(.4,.8,.3,0xf2c200,x,3.2,2.4,u)}}
+  // pintu barat Manggarai + halte Transjakarta
+  {const u=q(M0-150);box(12,.08,190,0x3a3d41,38,-.5,0,u);for(let z=-88;z<90;z+=8)box(.16,.02,3,0xeeeeee,38,-.45,z,u);box(15,.1,190,0xc4bfb2,24.5,-.5,0,u);
+    box(9,.3,34,0xf4f6f8,22,5,0,u);box(9.2,.5,34.2,0x1aa3a8,22,4.6,0,u);for(let z=-15;z<=15;z+=10)for(const x of[18,26])box(.3,5,.3,0x8d949b,x,2,z,u);
+    papan(u,"STASIUN MANGGARAI - PINTU BARAT",20,"#0f2a6b",26.7,6.4,0,Math.PI/2);
+    for(const z of[-52,48]){box(3,.2,16,0x1d4ed8,30,3,z,u);for(let k=-7;k<=7;k+=7)box(.14,3.2,.14,0x9aa1a8,29,1.1,z+k,u);papan(u,"HALTE TRANSJAKARTA MANGGARAI",12,"#1d4ed8",31.6,3.7,z,Math.PI/2);
+      box(2.6,2.6,11,0x1d4ed8,34.5,1.2,z+2,u);box(2.66,.9,10,0x2f4f66,34.5,1.9,z+2,u)}}
+  // gedung lama Staatsspoorwegen 1918 (cagar budaya), di sisi emplasemen lantai dasar
+  {const u=q(M0+66);box(15,6,54,0xefe9da,-88,2.5,0,u);box(15.4,.9,54.4,0x8d877a,-88,-.1,0,u);
+    for(const e of[-1,1])box(9.4,.35,56,0xa4452f,-88+e*4.1,7.3,0,u).rotation.z=-e*.47;box(.6,.4,56.2,0x7a3222,-88,9.4,0,u);
+    for(let z=-24;z<=24;z+=6){box(.2,3,2.2,0x2f4f66,-80.4,2,z,u);box(.25,.5,2.8,0xd9d2c5,-80.4,3.8,z,u)}
+    box(3.6,.25,54,0x5d6670,-78.6,4.4,0,u);for(let z=-26;z<=26;z+=6.5)box(.22,4.6,.22,0x3f5a4a,-77,1.8,z,u);
+    papan(u,"MANGGARAI CENTRAL STATION",22,"#1f3d2b",-76.7,5.4,0,Math.PI/2)}}
   g=at(L("Juanda")-110);const h=cy(L("Juanda")-110);box(52,15,70,0xf1efe8,-75,7.5-h,0,g);const dome=new THREE.Mesh(new THREE.SphereGeometry(17,20,10,0,Math.PI*2,0,Math.PI/2),M(0xdfe4e8));dome.position.set(-75,15-h,0);g.add(dome);box(5,62,5,0xf1efe8,-44,31-h,30,g);box(.6,9,.6,0xc7a232,-75,35-h,0,g)}
 const gates=[];
 function pasangPalang(s){const g=at(s);box(70,.82,8,0x3a3a3c,0,-.2,0,g);
@@ -2579,7 +2630,7 @@ function bahasa(){
   document.querySelectorAll("#tl small,#bl small").forEach((e,n)=>e.textContent=[["TRAKSI","REM"],["POWER","BRAKE"],["力行","ブレーキ"],["ТЯГА","ТОРМОЗ"]][i][n]);
   ["horn","door","pan","emg","bDenah","lP","lS","lE"].forEach((id,n)=>{if($(id))$(id).textContent=B[n]});
   $("cam").textContent=tr(CAMS[st.cam||0])}
-const VERSI=66;
+const VERSI=67;
 const PESAN={cek:["Memeriksa…","Checking…","確認中…","Проверка…"],terbaru:["Sudah versi terbaru","You are up to date","最新版です","Установлена последняя версия"],
  unduh:["Mengunduh pembaruan…","Downloading update…","ダウンロード中…","Загрузка…"],siap:["Pembaruan siap dipasang","Update ready","更新の準備ができました","Обновление готово"],
  gagal:["Gagal memeriksa. Cek alamat dan internet.","Update check failed. Check the address and connection.","確認できません。アドレスと接続を確認してください。","Ошибка. Проверьте адрес и сеть."]};
