@@ -13,49 +13,62 @@
 @font-face{font-family:Ov;font-weight:600;font-display:swap;src:url(f/overpass-latin-600-normal.woff2)}
 @font-face{font-family:Ov;font-weight:800;font-display:swap;src:url(f/overpass-latin-800-normal.woff2)}
 @font-face{font-family:Ov;font-weight:900;font-display:swap;src:url(f/overpass-latin-900-normal.woff2)}
-:root{--bg:#0f1214;--panel:#171b1f;--line:#2b3137;--ink:#f2eee6;--mut:#a8afb6;--amber:#f2a93b;--red:#e0353f;--blue:#2f8fe0}
-*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{background:var(--bg);color:var(--ink);font:400 17px/1.6 Ov,system-ui,sans-serif}img{display:block;max-width:100%;height:auto}a{color:inherit}
-h1,h2,h3{font-weight:900;line-height:1.08;letter-spacing:-.01em}h2{font-size:clamp(28px,4.6vw,46px);margin-bottom:12px}h3{font-size:22px;margin-bottom:6px}
-p{max-width:64ch}.sub{color:var(--mut);margin-bottom:28px}
-:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
-.wrap{width:min(1160px,100% - 36px);margin-inline:auto}section{padding:clamp(52px,8vw,96px) 0;border-top:1px solid var(--line)}
-button{font:800 15px Ov,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 16px;cursor:pointer}
-button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#14171a}
-.btn{display:inline-block;font-weight:800;text-decoration:none;padding:12px 22px;border-radius:6px;border:1px solid #ffffff55;background:#0f1214aa}
-.btn.main{background:var(--amber);border-color:var(--amber);color:#14171a}.btns{display:flex;flex-wrap:wrap;gap:12px}
-header{position:sticky;top:0;z-index:5;background:#0f1214f2;border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;gap:20px;min-height:62px;font-weight:600;font-size:15px}
-header b{font-weight:900;font-size:19px;margin-right:auto}header b i{font-style:normal;font-size:12px;background:var(--amber);color:#14171a;border-radius:4px;padding:2px 8px;margin-left:8px;vertical-align:2px}
-header nav{display:contents}header a{text-decoration:none;color:var(--mut)}header a:hover{color:var(--ink)}header button{padding:5px 12px}
-@media(max-width:800px){header nav{display:none}}
-.hero{position:relative;background:#000}.hero>img{width:100%;height:min(76vh,680px);object-fit:cover;object-position:50% 60%}
-.hero .teks{position:absolute;left:0;right:0;bottom:0;padding:120px 0 34px;background:linear-gradient(#0f121400,#0f1214f5 75%)}
-.hero h1{font-size:clamp(46px,9vw,104px)}.hero p{font-size:clamp(17px,2.2vw,20px);margin:8px 0 20px}.hero small{display:block;margin-top:12px;color:var(--mut)}
-#note{display:none;margin-top:12px;background:var(--amber);color:#14171a;padding:8px 12px;border-radius:6px;font-weight:600}
-@media(max-width:700px){.hero>img{height:270px}.hero .teks{position:static;padding:4px 0 28px;background:var(--bg)}}
-#papan{padding:30px 0 40px;border:0}.papan{background:#07090a;border:1px solid var(--line);border-top:3px solid var(--amber);border-radius:8px;overflow:hidden}
-.papan .kepala{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);font-weight:800}
-#jam{color:var(--amber);font-variant-numeric:tabular-nums}
-.papan ul{list-style:none}.papan li{display:grid;grid-template-columns:70px 130px 1fr auto;gap:12px;align-items:center;padding:10px 18px;border-bottom:1px solid #1b2025;font-variant-numeric:tabular-nums}
-.papan li time{color:var(--amber);font-weight:900;font-size:20px}.papan li span{color:var(--mut)}.papan li i{font-style:normal;font-size:12px;font-weight:800;border-radius:4px;padding:2px 9px;background:var(--c);color:#fff}
-.papan p{padding:10px 18px;color:var(--mut);font-size:14px;max-width:none}
-@media(max-width:640px){.papan li{grid-template-columns:62px 1fr auto;gap:2px 10px}.papan li b{grid-column:2}.papan li span{grid-column:2/4;grid-row:2;font-size:14px}.papan li i{grid-column:3;grid-row:1}}
-.angka{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}.angka b{display:block;font:900 clamp(32px,5vw,50px)/1 Ov,sans-serif;color:var(--amber)}.angka span{color:var(--mut)}
+@font-face{font-family:Dt;font-weight:700;font-display:swap;src:url(f/doto-latin-700-normal.woff2)}
+@font-face{font-family:Dt;font-weight:900;font-display:swap;src:url(f/doto-latin-900-normal.woff2)}
+:root{--bg:#060b16;--panel:#0c1526;--panel2:#101d34;--line:#1d2f52;--ink:#eef4ff;--mut:#93a7c8;--cyan:#5ad6ff;--amber:#ffb737;--red:#ff3b47;--blue:#2d8cff}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 Ov,system-ui,sans-serif;overflow-x:hidden}img{display:block;max-width:100%;height:auto}a{color:inherit}
+h1,h2,h3{font-weight:900;line-height:1.08;letter-spacing:-.015em}h2{font-size:clamp(30px,5vw,52px);margin-bottom:12px}h3{font-size:22px;margin-bottom:6px}
+p{max-width:64ch}.sub{color:var(--mut);margin-bottom:30px}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.wrap{width:min(1240px,100% - 36px);margin-inline:auto}section{padding:clamp(54px,8vw,104px) 0}
+button{font:800 15px Ov,system-ui,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--cyan)}button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#04101c}
+.btn{display:inline-block;font-weight:800;text-decoration:none;padding:14px 26px;border-radius:12px;border:1px solid #ffffff4d;background:#0a1426b3;backdrop-filter:blur(8px)}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 10px 34px #ff3b4766}.btns{display:flex;flex-wrap:wrap;gap:12px}
+header{position:sticky;top:0;z-index:6;background:#060b16d9;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:22px;min-height:66px;font-weight:600;font-size:15px}
+header b{font-weight:900;font-size:20px;margin-right:auto;display:flex;align-items:center;gap:10px}header b:before{content:"";width:8px;height:26px;border-radius:2px;background:linear-gradient(var(--red) 50%,var(--blue) 50%)}
+header b i{font:900 14px Dt,monospace;font-style:normal;color:var(--amber)}
+header nav{display:contents}header a{text-decoration:none;color:var(--mut)}header a:hover{color:var(--cyan)}header button{padding:5px 12px}
+@media(max-width:860px){header nav{display:none}}
+.hero{position:relative;background:#000}.hero>img{width:100%;height:min(86vh,820px);min-height:560px;object-fit:cover;object-position:35% 50%}
+.hero .teks{position:absolute;inset:0;display:flex;align-items:flex-end;padding-bottom:40px;background:linear-gradient(90deg,#060b16e6,#060b1680 42%,#060b1600 66%),linear-gradient(#060b1600 60%,var(--bg))}
+.hero h1{font-size:clamp(48px,9vw,112px);letter-spacing:-.035em}.hero p{font-size:clamp(17px,2.1vw,21px);max-width:34ch;margin:12px 0 24px}.hero small{display:block;margin-top:14px;color:var(--mut)}
+#note{display:none;margin-top:12px;background:var(--amber);color:#14171a;padding:8px 12px;border-radius:8px;font-weight:600}
+@media(max-width:700px){.hero>img{height:auto;min-height:0;aspect-ratio:4/3;object-position:68% 50%}.hero .teks{position:static;display:block;padding:8px 0 30px;background:none}}
+.pids{background:#020509;border-block:1px solid var(--line);padding:16px 0 20px}.pids .atas{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font:900 clamp(18px,3vw,26px)/1.3 Dt,monospace;color:var(--amber);text-shadow:0 0 12px #ffb73780}
+.pids .atas em{font-style:normal;color:var(--cyan);text-shadow:0 0 12px #5ad6ff80}
+.rel{position:relative;height:26px;margin-top:10px}.rel:before{content:"";position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:var(--red)}
+.rel i{position:absolute;top:8px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#020509;border:2px solid var(--ink)}
+.rel i.lewat{background:var(--ink)}.rel s{position:absolute;top:5px;width:26px;height:16px;margin-left:-13px;border-radius:5px;background:var(--cyan);box-shadow:0 0 16px var(--cyan)}
+.ujung{display:flex;justify-content:space-between;color:var(--mut);font-size:14px}
+#papan{padding:56px 0}.papan{background:#020509;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px #0008}
+.papan .kepala{display:flex;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--panel);font-weight:800}
+#jam{font:900 20px Dt,monospace;color:var(--cyan)}
+.papan ul{list-style:none}.papan li{display:grid;grid-template-columns:90px 130px 1fr auto;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid #101b30}
+.papan li time{font:900 23px Dt,monospace;color:var(--amber);text-shadow:0 0 10px #ffb73766}.papan li span{color:var(--mut)}.papan li i{font-style:normal;font-size:12px;font-weight:800;border-radius:6px;padding:3px 10px;background:var(--c);color:#fff}
+.papan p{padding:12px 20px;color:var(--mut);font-size:14px;max-width:none}
+@media(max-width:640px){.papan li{grid-template-columns:74px 1fr auto;gap:2px 10px}.papan li b{grid-column:2}.papan li span{grid-column:2/4;grid-row:2;font-size:14px}.papan li i{grid-column:3;grid-row:1}}
+.angka{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}.angka div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.angka b{display:block;font:900 clamp(44px,6vw,70px)/1 Dt,monospace;color:var(--cyan);text-shadow:0 0 18px #5ad6ff66}.angka span{color:var(--mut)}
 @media(max-width:640px){.angka{grid-template-columns:1fr 1fr}}
-.dua{display:grid;grid-template-columns:1fr 1fr;gap:24px}.dua article{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.dua article div{padding:18px 20px 22px}.dua ul{padding-left:18px;color:var(--mut)}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:22px}.dua article{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.dua article div{padding:20px 22px 24px}.dua ul{padding-left:18px;color:var(--mut)}
 @media(max-width:800px){.dua{grid-template-columns:1fr}}
-#layar{width:100%;aspect-ratio:1440/675;border-radius:8px;border:1px solid var(--line);background:#000}#ket{margin:10px 0 14px;color:var(--mut)}
-#kecil{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#kecil button{padding:0;overflow:hidden;line-height:0;border:2px solid transparent}#kecil button[aria-pressed=true]{border-color:var(--amber);background:none}
-@media(max-width:640px){#kecil{display:flex;overflow-x:auto}#kecil button{flex:0 0 132px}}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.armada{display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start}.armada img{border-radius:8px}
-dl{border-top:1px solid var(--line)}dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}dt{color:var(--mut)}dd{font-weight:800;text-align:right}
-@media(max-width:800px){.armada{grid-template-columns:1fr}}
-.fitur{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 32px}.fitur div{border-top:3px solid var(--line);padding-top:14px}.fitur p{color:var(--mut)}
+.layar{position:relative}#layar{width:100%;aspect-ratio:32/15;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:#000;cursor:zoom-in;box-shadow:0 24px 70px #000a}
+.layar button{position:absolute;top:50%;translate:0 -50%;width:46px;height:46px;padding:0;border-radius:50%;background:#060b16cc;font-size:24px}#maju{right:14px}#mundur{left:14px}
+@media(max-width:640px){.layar button{width:36px;height:36px;font-size:19px}#maju{right:6px}#mundur{left:6px}}
+#ket{margin:14px 0;color:var(--mut)}
+#kecil{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}#kecil button{flex:0 0 160px;padding:0;overflow:hidden;line-height:0;border:2px solid transparent;background:none}#kecil button[aria-pressed=true]{border-color:var(--cyan)}
+dialog{width:100vw;height:100vh;max-width:none;max-height:none;border:0;background:#000f;padding:8px}dialog[open]{display:grid;place-items:center}dialog img{max-width:100%;max-height:96vh}dialog button{position:fixed;top:12px;right:12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}.tabs button{flex:none}
+.armada{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}.armada img{width:100%;aspect-ratio:32/15;object-fit:cover}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}dl div{background:var(--panel);padding:18px 22px}dt{color:var(--mut);font-size:14px}dd{font-weight:900;font-size:19px}#sf{font:900 34px/1.1 Dt,monospace;color:var(--amber)}
+@media(max-width:640px){dl{grid-template-columns:1fr}}
+.fitur{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}.fitur div{background:var(--panel);padding:26px 24px}.fitur h3{color:var(--cyan)}.fitur p{color:var(--mut)}
 @media(max-width:900px){.fitur{grid-template-columns:1fr 1fr}}@media(max-width:600px){.fitur{grid-template-columns:1fr}}
-.map{max-width:640px;background:#fff;color:#111a27;border-radius:8px;padding:14px 6px;overflow-x:auto}
+.map{max-width:640px;background:#fff;color:#111a27;border-radius:14px;padding:14px 6px;overflow-x:auto}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#muat{margin-bottom:12px}
 #peta{display:block;width:590px;max-width:none;margin:auto;height:auto;font:600 11px Ov,system-ui,sans-serif;fill:#111a27}
 #peta path{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s}
@@ -64,24 +77,29 @@ dl{border-top:1px solid var(--line)}dl div{display:flex;justify-content:space-be
 #peta .hub{font-weight:900;font-size:12px}#peta .tj{fill:#fff;font-weight:900}
 #peta .st.on .dot{fill:#ffc414;stroke:#111a27}#peta .st.on text:not(.tj){font-weight:900;paint-order:stroke;stroke:#ffc414;stroke-width:4px}#peta .st:focus-visible .hit{stroke:#ffc414;stroke-width:3}
 #peta[data-f=b] [data-k=c],#peta[data-f=c] [data-k=b],#peta[data-f=b] .st:not([data-l*=b]),#peta[data-f=c] .st:not([data-l*=c]),#peta[data-f] [data-k=x]{opacity:.12}
-#stinfo{position:sticky;bottom:10px;margin-top:14px;max-width:640px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;box-shadow:0 10px 28px #0008}
+#stinfo{position:sticky;bottom:10px;margin-top:14px;max-width:640px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 10px 28px #0008}
 #stinfo .atas{display:flex;align-items:center;gap:8px}#stinfo h3{margin:0 auto 0 0}#stinfo i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font:900 13px Ov,sans-serif}
 #stinfo .belum{font-size:13px;background:#ffffff1c;border-radius:4px;padding:3px 8px}#stinfo .jalur{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;margin-top:10px}
 #stinfo .jalur button{font:600 13px/1.25 Ov,system-ui,sans-serif;text-align:left;min-height:36px;padding:7px 9px}#stinfo .jalur button+button{text-align:right}#stinfo .jalur button:disabled{opacity:.3;cursor:default}
-ol.riwayat{list-style:none;max-width:820px}.riwayat li{display:grid;grid-template-columns:90px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.riwayat b{color:var(--amber)}
-.pasang ol{padding-left:1.3em}.pasang li{margin-bottom:10px}
-code{display:block;font:800 clamp(15px,4vw,20px)/1.4 Ov,system-ui,sans-serif;background:#07090a;border:1px dashed var(--amber);border-radius:6px;padding:12px 14px;margin:14px 0;overflow-wrap:anywhere;user-select:all}
-details{border-bottom:1px solid var(--line);max-width:820px}summary{cursor:pointer;font-weight:800;padding:15px 0}details p{color:var(--mut);padding-bottom:16px}
-footer{background:#07090a;color:var(--mut);padding:40px 0;font-size:15px;border-top:1px solid var(--line)}footer b{color:var(--ink);font-size:20px;display:block;margin-bottom:8px}
+ol.riwayat{list-style:none;max-width:860px;max-height:430px;overflow-y:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.riwayat li{display:grid;grid-template-columns:96px 1fr;gap:16px;padding:15px 20px;border-bottom:1px solid var(--line)}.riwayat b{font:900 19px Dt,monospace;color:var(--amber)}
+.pasang ol{padding-left:1.3em}.pasang li{margin-bottom:10px}.pasang .dua>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px}
+.pasang h2{font-size:clamp(26px,3.4vw,36px)}
+code{display:block;font:800 clamp(14px,3.6vw,18px)/1.4 ui-monospace,monospace;color:var(--cyan);background:#020509;border:1px dashed var(--cyan);border-radius:10px;padding:12px 14px;margin:14px 0;overflow-wrap:anywhere;user-select:all}
+details{border-bottom:1px solid var(--line);max-width:860px}summary{cursor:pointer;font-weight:800;padding:17px 0}details p{color:var(--mut);padding-bottom:16px}
+.map,#stinfo{margin-inline:auto}#lintas,#peta-krl h2,#peta-krl .sub{text-align:center;margin-inline:auto}#lintas{justify-content:center}#muat{display:block;margin-inline:auto}
+footer{background:#020509;color:var(--mut);padding:44px 0 96px;font-size:15px;border-top:1px solid var(--line)}footer b{color:var(--ink);font-size:20px;display:block;margin-bottom:8px}
+.dok{display:none}@media(max-width:700px){.dok{display:block;position:fixed;z-index:5;left:12px;right:12px;bottom:12px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}.dok.ada{opacity:1;pointer-events:auto}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><b>TrainSimIDN<i>DAOP 1</i></b><nav><a href="#mode" data-en="Modes" data-id="Mode">Modes</a><a href="#galeri" data-en="Gallery" data-id="Galeri">Gallery</a><a href="#armada" data-en="Trains" data-id="Armada">Trains</a><a href="#peta-krl" data-en="Map" data-id="Peta">Map</a><a href="#riwayat" data-en="Updates" data-id="Update">Updates</a><a href="#pasang" data-en="Download" data-id="Unduh">Download</a></nav><button id="lang" type="button" aria-label="Ganti bahasa">ID</button></div></header>
-<main><div class="hero"><img src="img/hero.jpg" width="1440" height="675" alt="CLI-225 running in the afternoon, in game"><div class="teks"><div class="wrap"><h1>TrainSimIDN</h1>
+<main><div class="hero"><img src="img/hero.jpg" width="1920" height="900" alt="CLI-225 running in the afternoon, in game"><div class="teks"><div class="wrap"><h1>TrainSimIDN</h1>
 <p data-en="Sit in the cab and drive a commuter train from Bogor to Jakarta Kota, plus the full Cikarang Blue Line loop." data-id="Duduk di kabin masinis dan bawa KRL dari Bogor sampai Jakarta Kota, plus lingkar penuh Blue Line Cikarang.">Sit in the cab and drive a commuter train from Bogor to Jakarta Kota, plus the full Cikarang Blue Line loop.</p>
 <div class="btns"><a class="btn main dl" href="TrainSimIDN.apk" download data-en="Download Android APK" data-id="Unduh APK Android">Download Android APK</a><a class="btn" id="play" href="play/" data-en="Play in browser" data-id="Main di browser">Play in browser</a></div><div id="note" role="status"></div>
 <small data-en="Version 0.1.50 (beta), Android 7.0 or newer, about 300 KB" data-id="Versi 0.1.50 (beta), Android 7.0 ke atas, sekitar 300 KB">Version 0.1.50 (beta), Android 7.0 or newer, about 300 KB</small></div></div></div>
+<div class="pids"><div class="wrap"><div class="atas" aria-hidden="true"><span id="kini">Bogor</span><em id="depan">Cilebut</em></div><div class="rel" id="rel" role="img" aria-label="Bogor Line: Bogor to Jakarta Kota"></div><div class="ujung"><span>Bogor</span><span>Jakarta Kota</span></div></div></div>
 <section id="papan"><div class="wrap"><div class="papan"><div class="kepala"><span data-en="Next duties in the game" data-id="Dinas berikutnya di game">Next duties in the game</span><span id="jam"></span></div><ul id="berangkat"></ul><p data-en="Approximate GAPEKA 2026 times used in the game. Not real travel information." data-id="Jadwal pendekatan GAPEKA 2026 yang dipakai di game. Bukan informasi perjalanan asli.">Approximate GAPEKA 2026 times used in the game. Not real travel information.</p></div><div class="angka">
 <div><b>2</b><span data-en="playable lines" data-id="lintas bisa dimainkan">playable lines</span></div>
 <div><b>49</b><span data-en="stations" data-id="stasiun">stations</span></div>
@@ -89,24 +107,24 @@ footer{background:#07090a;color:var(--mut);padding:40px 0;font-size:15px;border-
 <div><b>4</b><span data-en="interface languages" data-id="bahasa antarmuka">interface languages</span></div>
 </div></div></section>
 <section id="mode"><div class="wrap"><h2 data-en="Duty or Free Drive" data-id="Dinas atau Free Drive">Duty or Free Drive</h2><p class="sub" data-en="Two separate menus, depending on whether you want a score." data-id="Dua menu terpisah, tergantung mau dinilai atau mau santai.">Two separate menus, depending on whether you want a score.</p><div class="dua">
-<article><img src="img/menu_dinas.jpg" width="1440" height="675" loading="lazy" alt="Duty menu in game"><div><h3 data-en="Duty" data-id="Dinas">Duty</h3><p data-en="Follow the timetable and collect points." data-id="Ikuti jadwal dan kumpulkan skor.">Follow the timetable and collect points.</p><ul><li data-en="Timetabled Red and Blue Line services" data-id="Perjalanan berjadwal Red Line dan Blue Line">Timetabled Red and Blue Line services</li><li data-en="Points for stopping accuracy, timing and signals" data-id="Skor untuk ketepatan berhenti, waktu, dan sinyal">Points for stopping accuracy, timing and signals</li></ul></div></article>
-<article><img src="img/menu_pilih.jpg" width="1440" height="675" loading="lazy" alt="Free Drive menu in game"><div><h3>Free Drive</h3><p data-en="Drive as you like, with no score." data-id="Bawa kereta sesukanya, tanpa skor.">Drive as you like, with no score.</p><ul><li data-en="Every route, including the All in One duty" data-id="Semua rute, termasuk dinas All in One">Every route, including the All in One duty</li><li data-en="Switch the points yourself to change tracks" data-id="Wesel bisa diatur sendiri untuk pindah jalur">Switch the points yourself to change tracks</li></ul></div></article>
+<article><img src="img/menu_dinas.jpg" width="1920" height="900" loading="lazy" alt="Duty menu in game"><div><h3 data-en="Duty" data-id="Dinas">Duty</h3><p data-en="Follow the timetable and collect points." data-id="Ikuti jadwal dan kumpulkan skor.">Follow the timetable and collect points.</p><ul><li data-en="Timetabled Red and Blue Line services" data-id="Perjalanan berjadwal Red Line dan Blue Line">Timetabled Red and Blue Line services</li><li data-en="Points for stopping accuracy, timing and signals" data-id="Skor untuk ketepatan berhenti, waktu, dan sinyal">Points for stopping accuracy, timing and signals</li></ul></div></article>
+<article><img src="img/menu_pilih.jpg" width="1920" height="900" loading="lazy" alt="Free Drive menu in game"><div><h3>Free Drive</h3><p data-en="Drive as you like, with no score." data-id="Bawa kereta sesukanya, tanpa skor.">Drive as you like, with no score.</p><ul><li data-en="Every route, including the All in One duty" data-id="Semua rute, termasuk dinas All in One">Every route, including the All in One duty</li><li data-en="Switch the points yourself to change tracks" data-id="Wesel bisa diatur sendiri untuk pindah jalur">Switch the points yourself to change tracks</li></ul></div></article>
 </div></div></section>
-<section id="galeri"><div class="wrap"><h2 data-en="Pictures from the game" data-id="Gambar dari dalam game">Pictures from the game</h2><p class="sub" data-en="All taken from version 0.1.47 on High graphics." data-id="Semua diambil dari versi 0.1.48 dengan grafis Tinggi.">All taken from version 0.1.47 on High graphics.</p>
-<img id="layar" src="img/lintas.jpg" width="1440" height="675" alt="Morning run near Lenteng Agung"><p id="ket" aria-live="polite" data-en="Morning run near Lenteng Agung" data-id="Lintas pagi di sekitar Lenteng Agung">Morning run near Lenteng Agung</p><div id="kecil">
-<button type="button" aria-pressed="true" data-img="lintas" data-i="Lintas pagi di sekitar Lenteng Agung" data-e="Morning run near Lenteng Agung" aria-label="Morning run near Lenteng Agung"><img src="img/lintas.jpg" width="240" height="113" loading="lazy" alt=""></button>
-<button type="button" aria-pressed="false" data-img="kabin" data-i="Pandangan dari kabin masinis" data-e="View from the driver’s cab" aria-label="View from the driver’s cab"><img src="img/kabin.jpg" width="240" height="113" loading="lazy" alt=""></button>
-<button type="button" aria-pressed="false" data-img="hud" data-i="Panel masinis: sinyal, kecepatan, dan tuas" data-e="Driver panel: signal, speed and levers" aria-label="Driver panel: signal, speed and levers"><img src="img/hud.jpg" width="240" height="113" loading="lazy" alt=""></button>
-<button type="button" aria-pressed="false" data-img="bogor" data-i="Emplasemen Stasiun Bogor" data-e="Bogor station yard" aria-label="Bogor station yard"><img src="img/bogor.jpg" width="240" height="113" loading="lazy" alt=""></button>
-<button type="button" aria-pressed="false" data-img="manggarai" data-i="Kompleks Manggarai" data-e="Manggarai complex" aria-label="Manggarai complex"><img src="img/manggarai.jpg" width="240" height="113" loading="lazy" alt=""></button>
-<button type="button" aria-pressed="false" data-img="gambir" data-i="Jalur layang menuju Gambir" data-e="Elevated track towards Gambir" aria-label="Elevated track towards Gambir"><img src="img/gambir.jpg" width="240" height="113" loading="lazy" alt=""></button>
-<button type="button" aria-pressed="false" data-img="kota" data-i="Senja di jalur layang Jakarta" data-e="Dusk on the Jakarta viaduct" aria-label="Dusk on the Jakarta viaduct"><img src="img/kota.jpg" width="240" height="113" loading="lazy" alt=""></button>
-<button type="button" aria-pressed="false" data-img="malam" data-i="Perjalanan malam" data-e="Night running" aria-label="Night running"><img src="img/malam.jpg" width="240" height="113" loading="lazy" alt=""></button>
-<button type="button" aria-pressed="false" data-img="menu" data-i="Menu utama" data-e="Main menu" aria-label="Main menu"><img src="img/menu.jpg" width="240" height="113" loading="lazy" alt=""></button>
-<button type="button" aria-pressed="false" data-img="hero" data-i="CLI-225 di sore hari" data-e="CLI-225 in the afternoon" aria-label="CLI-225 in the afternoon"><img src="img/hero.jpg" width="240" height="113" loading="lazy" alt=""></button>
+<section id="galeri"><div class="wrap"><h2 data-en="Pictures from the game" data-id="Gambar dari dalam game">Pictures from the game</h2><p class="sub" data-en="All taken from version 0.1.50 on Ultra graphics. Tap the picture to see it full screen." data-id="Semua diambil dari versi 0.1.50 dengan grafis Ultra. Ketuk gambarnya buat layar penuh.">All taken from version 0.1.50 on Ultra graphics. Tap the picture to see it full screen.</p>
+<div class="layar"><img id="layar" src="img/lintas.jpg" width="1920" height="900" alt="Morning run near Lenteng Agung"><button type="button" id="mundur" aria-label="Previous picture">‹</button><button type="button" id="maju" aria-label="Next picture">›</button></div><p id="ket" aria-live="polite" data-en="Morning run near Lenteng Agung" data-id="Lintas pagi di sekitar Lenteng Agung">Morning run near Lenteng Agung</p><div id="kecil">
+<button type="button" aria-pressed="true" data-img="lintas" data-i="Lintas pagi di sekitar Lenteng Agung" data-e="Morning run near Lenteng Agung" aria-label="Morning run near Lenteng Agung"><img src="img/th/lintas.jpg" width="384" height="180" loading="lazy" alt=""></button>
+<button type="button" aria-pressed="false" data-img="kabin" data-i="Pandangan dari kabin masinis" data-e="View from the driver’s cab" aria-label="View from the driver’s cab"><img src="img/th/kabin.jpg" width="384" height="180" loading="lazy" alt=""></button>
+<button type="button" aria-pressed="false" data-img="hud" data-i="Panel masinis: sinyal, kecepatan, dan tuas" data-e="Driver panel: signal, speed and levers" aria-label="Driver panel: signal, speed and levers"><img src="img/th/hud.jpg" width="384" height="180" loading="lazy" alt=""></button>
+<button type="button" aria-pressed="false" data-img="bogor" data-i="Emplasemen Stasiun Bogor" data-e="Bogor station yard" aria-label="Bogor station yard"><img src="img/th/bogor.jpg" width="384" height="180" loading="lazy" alt=""></button>
+<button type="button" aria-pressed="false" data-img="manggarai" data-i="Kompleks Manggarai" data-e="Manggarai complex" aria-label="Manggarai complex"><img src="img/th/manggarai.jpg" width="384" height="180" loading="lazy" alt=""></button>
+<button type="button" aria-pressed="false" data-img="gambir" data-i="Jalur layang menuju Gambir" data-e="Elevated track towards Gambir" aria-label="Elevated track towards Gambir"><img src="img/th/gambir.jpg" width="384" height="180" loading="lazy" alt=""></button>
+<button type="button" aria-pressed="false" data-img="kota" data-i="Senja di jalur layang Jakarta" data-e="Dusk on the Jakarta viaduct" aria-label="Dusk on the Jakarta viaduct"><img src="img/th/kota.jpg" width="384" height="180" loading="lazy" alt=""></button>
+<button type="button" aria-pressed="false" data-img="malam" data-i="Perjalanan malam" data-e="Night running" aria-label="Night running"><img src="img/th/malam.jpg" width="384" height="180" loading="lazy" alt=""></button>
+<button type="button" aria-pressed="false" data-img="menu" data-i="Menu utama" data-e="Main menu" aria-label="Main menu"><img src="img/th/menu.jpg" width="384" height="180" loading="lazy" alt=""></button>
+<button type="button" aria-pressed="false" data-img="hero" data-i="CLI-225 di sore hari" data-e="CLI-225 in the afternoon" aria-label="CLI-225 in the afternoon"><img src="img/th/hero.jpg" width="384" height="180" loading="lazy" alt=""></button>
 </div></div></section>
 <section id="armada"><div class="wrap"><h2 data-en="Pick your train" data-id="Pilih rangkaianmu">Pick your train</h2><p class="sub" data-en="Each series has its own livery, pantograph and sound. Sounds are synthesized, not recordings." data-id="Tiap seri punya livery, pantograf, dan karakter suara sendiri. Suaranya sintesis, bukan rekaman asli.">Each series has its own livery, pantograph and sound. Sounds are synthesized, not recordings.</p>
-<div class="tabs" id="tabs"><button type="button" aria-pressed="true">JR 205</button><button type="button" aria-pressed="false">Tokyo Metro 6000</button><button type="button" aria-pressed="false">CLI-125</button><button type="button" aria-pressed="false">CLI-225</button><button type="button" aria-pressed="false">Tokyu 8500</button></div><div class="armada"><img id="trimg" src="img/tr0.jpg" width="1440" height="675" alt="JR 205 in game"><dl>
+<div class="tabs" id="tabs"><button type="button" aria-pressed="true">JR 205</button><button type="button" aria-pressed="false">Tokyo Metro 6000</button><button type="button" aria-pressed="false">CLI-125</button><button type="button" aria-pressed="false">CLI-225</button><button type="button" aria-pressed="false">Tokyu 8500</button></div><div class="armada"><img id="trimg" src="img/tr0.jpg" width="1920" height="900" alt="JR 205 in game"><dl>
 <div><dt data-en="Cars per set" data-id="Stamformasi">Cars per set</dt><dd id="sf">8</dd></div><div><dt data-en="Traction sound" data-id="Suara traksi">Traction sound</dt><dd id="sr" data-en="Motor whine, contactor clicks" data-id="Lengking motor, detak kontaktor">Motor whine, contactor clicks</dd></div><div><dt data-en="Lines" data-id="Lintas">Lines</dt><dd>Red, Blue</dd></div></dl></div></div></section>
 <section><div class="wrap"><h2 data-en="What is in the game" data-id="Isi permainannya">What is in the game</h2><div class="fitur">
 <div><h3 data-en="Signals and boards" data-id="Sinyal dan semboyan">Signals and boards</h3><p data-en="Block signals, speed boards, horn signal 35 and stop markers for each train length." data-id="Sinyal blok, papan batas kecepatan, klakson semboyan 35, dan tanda berhenti per panjang rangkaian.">Block signals, speed boards, horn signal 35 and stop markers for each train length.</p></div>
@@ -133,7 +151,7 @@ footer{background:#07090a;color:var(--mut);padding:40px 0;font-size:15px;border-
 <details><summary data-en="Is this an official KAI game?" data-id="Apakah ini game resmi KAI?">Is this an official KAI game?</summary><p data-en="No. It is fan made and not affiliated with KAI or KAI Commuter." data-id="Bukan. Ini buatan penggemar dan tidak berafiliasi dengan KAI maupun KAI Commuter.">No. It is fan made and not affiliated with KAI or KAI Commuter.</p></details>
 <details><summary data-en="Are the tracks and stations exact?" data-id="Apakah jalur dan stasiunnya persis aslinya?">Are the tracks and stations exact?</summary><p data-en="Not yet. Many parts are approximations, and the climb from Depok to Bogor is not modelled." data-id="Belum. Banyak bagian masih perkiraan, dan tanjakan Depok ke Bogor belum dibuat.">Not yet. Many parts are approximations, and the climb from Depok to Bogor is not modelled.</p></details>
 <details><summary data-en="Is there an iPhone version?" data-id="Ada versi iPhone?">Is there an iPhone version?</summary><p data-en="There is no app. You can try the browser version, which has not been tested on iPhone." data-id="Belum ada aplikasinya. Versi browser bisa dicoba, tapi belum diuji di iPhone.">There is no app. You can try the browser version, which has not been tested on iPhone.</p></details>
-</div></section></main><footer><div class="wrap"><b>TrainSimIDN</b><p data-en="An independent fan-made game, not affiliated with PT Kereta Api Indonesia or KAI Commuter. Layout, buildings and timetables are approximations, not travel information." data-id="Game independen buatan penggemar, tidak berafiliasi dengan PT Kereta Api Indonesia maupun KAI Commuter. Tata letak, bangunan, dan jadwal merupakan pendekatan, bukan acuan perjalanan asli.">An independent fan-made game, not affiliated with PT Kereta Api Indonesia or KAI Commuter. Layout, buildings and timetables are approximations, not travel information.</p></div></footer>
+</div></section></main><dialog id="besar"><img alt=""><button type="button" aria-label="Close">✕</button></dialog><a class="btn main dl dok" id="dok" href="TrainSimIDN.apk" download data-en="Download Android APK" data-id="Unduh APK Android">Download Android APK</a><footer><div class="wrap"><b>TrainSimIDN</b><p data-en="An independent fan-made game, not affiliated with PT Kereta Api Indonesia or KAI Commuter. Layout, buildings and timetables are approximations, not travel information." data-id="Game independen buatan penggemar, tidak berafiliasi dengan PT Kereta Api Indonesia maupun KAI Commuter. Tata letak, bangunan, dan jadwal merupakan pendekatan, bukan acuan perjalanan asli.">An independent fan-made game, not affiliated with PT Kereta Api Indonesia or KAI Commuter. Layout, buildings and timetables are approximations, not travel information.</p></div></footer>
 <script>
 let en=true,sel='Manggarai';
 const URUT={"b":["Jakarta Kota","Jayakarta","Mangga Besar","Sawah Besar","Juanda","Gondangdia","Cikini","Manggarai","Tebet","Cawang","Duren Kalibata","Pasar Minggu Baru","Pasar Minggu","Tanjung Barat","Lenteng Agung","Universitas Pancasila","Universitas Indonesia","Pondok Cina","Depok Baru","Depok","Citayam","Bojonggede","Cilebut","Bogor"],"c":["Cikarang","Metland Telagamurni","Cibitung","Tambun","Bekasi Timur","Bekasi","Kranji","Cakung","Klender Baru","Buaran","Klender","Jatinegara","Matraman","Manggarai","Sudirman","BNI City","Tanah Abang","Duri","Angke","Kampung Bandan","Rajawali","Kemayoran","Pasar Senen","Gang Sentiong","Kramat","Pondok Jati"],"r":["Tanah Abang","Palmerah","Kebayoran","Pondok Ranji","Jurang Mangu","Sudimara","Rawa Buntu","Serpong","Cisauk","Cicayur","Jatake","Parung Panjang","Cilejit","Daru","Tenjo","Tigaraksa","Cikoya","Maja","Citeras","Rangkasbitung"],"t":["Duri","Grogol","Pesing","Taman Kota","Bojong Indah","Rawa Buaya","Kalideres","Poris","Batu Ceper","Tanah Tinggi","Tangerang"],"s":["Batu Ceper","Bandara Soekarno-Hatta"],"p":["Jakarta Kota","Kampung Bandan","Ancol","JIS","Tanjung Priok"],"n":["Citayam","Pondok Rajeg","Cibinong","Nambo"]};
@@ -171,6 +189,19 @@ const note=$('note'),lb=$('lang');
 lb.onclick=()=>{en=!en;trans.forEach(e=>e.textContent=en?e.dataset.en:e.dataset.id);lb.textContent=en?'ID':'EN';papan();document.documentElement.lang=en?'en':'id';note.style.display='none';muat.textContent=peta.classList.contains('muat')?(en?'Zoom in':'Perbesar'):(en?'Show whole map':'Lihat seluruh peta');show(sel)};
 if(/claude/.test(location.hostname)){$('play').href='https://claude.ai/artifact/Kvik1szEUBLFj9Zfygysyp';
   document.querySelectorAll('.dl').forEach(a=>a.onclick=e=>{e.preventDefault();note.textContent=en?'This is a preview. The download button works once the site is hosted.':'Ini pratinjau. Tombol unduh aktif setelah website di-hosting.';note.style.display='block';note.scrollIntoView({block:'center'})})}
+</script>
+<script>
+(()=>{const $=i=>document.getElementById(i);
+const S=["Bogor","Cilebut","Bojonggede","Citayam","Depok","Depok Baru","Pondok Cina","Universitas Indonesia","Universitas Pancasila","Lenteng Agung","Tanjung Barat","Pasar Minggu","Pasar Minggu Baru","Duren Kalibata","Cawang","Tebet","Manggarai","Cikini","Gondangdia","Juanda","Sawah Besar","Mangga Besar","Jayakarta","Jakarta Kota"];
+const rel=$('rel'),n=S.length-1,t=S.map((_,i)=>{const e=document.createElement('i');e.style.left=i/n*100+'%';rel.append(e);return e}),kereta=document.createElement('s');rel.append(kereta);
+const diam=matchMedia('(prefers-reduced-motion: reduce)').matches;let i=diam?16:0;
+const gerak=()=>{kereta.style.left=i/n*100+'%';t.forEach((e,j)=>e.classList.toggle('lewat',j<=i));$('kini').textContent=S[i];$('depan').textContent=i<n?'› '+S[i+1]:''};
+gerak();if(!diam){kereta.style.transition='left 1.4s ease-in-out';setInterval(()=>{i=i<n?i+1:0;gerak()},2200)}
+const T=[...document.querySelectorAll('#kecil button')],L=$('layar'),D=$('besar'),geser=d=>{const a=T.findIndex(b=>b.getAttribute('aria-pressed')==='true');T[(a+d+T.length)%T.length].click()};
+$('maju').onclick=()=>geser(1);$('mundur').onclick=()=>geser(-1);
+L.onclick=()=>{D.firstElementChild.src=L.src;D.firstElementChild.alt=L.alt;D.showModal()};D.onclick=()=>D.close();
+const dok=$('dok');addEventListener('scroll',()=>dok.classList.toggle('ada',scrollY>700),{passive:true});
+})();
 </script>
 </body>
 </html>
